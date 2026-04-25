@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio — Xenon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#home" class="nav-logo">XENON</a>
+      <div class="nav-links">
+        <a href="#articles" class="nav-link">Articles</a>
+        <a href="#reports" class="nav-link">Reports</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </div>
+      <button class="nav-burger" id="navBurger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#articles" class="mobile-link">Articles</a>
+    <a href="#reports" class="mobile-link">Reports</a>
+    <a href="#contact" class="mobile-link">Contact</a>
+  </div>
+
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-tag mono">est. 2024</div>
+      <h1 class="hero-title">
+        Thinking at the<br />
+        <span class="hero-title-accent">intersection</span><br />
+        of markets &amp; ideas.
+      </h1>
+      <p class="hero-sub">
+        Articles de fond, analyses financières et perspectives<br />
+        sur les marchés émergents et la technologie.
+      </p>
+      <div class="hero-cta">
+        <a href="#articles" class="btn-primary">Lire les articles</a>
+        <a href="#reports" class="btn-ghost">Voir les rapports</a>
+      </div>
+    </div>
+    <div class="hero-scroll mono">scroll ↓</div>
+  </section>
+
+  <!-- Articles -->
+  <section class="section" id="articles">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag mono">01 — Articles</span>
+        <h2 class="section-title">Dernières publications</h2>
+      </div>
+
+      <div class="articles-grid" id="articlesGrid">
+
+        <!-- Article featured -->
+        <article class="article-card article-featured" data-article="1">
+          <div class="article-image">
+            <img src="assets/images/article-1.jpg" alt="Article 1" onerror="this.parentNode.classList.add('no-img')" />
+            <div class="article-image-overlay"></div>
+          </div>
+          <div class="article-content">
+            <div class="article-meta">
+              <span class="article-tag">Marchés</span>
+              <span class="article-date mono">Apr 2025</span>
+            </div>
+            <h3 class="article-title">Le cycle du capital-risque en 2025 : compression des multiples et retour aux fondamentaux</h3>
+            <p class="article-excerpt">Après deux années de correction sévère, les fonds early-stage réorientent leur thèse vers la rentabilité. Analyse des dynamiques macro qui façonnent l'allocation de capital.</p>
+            <a href="article.html?id=1" class="article-read mono">Lire l'article →</a>
+          </div>
+        </article>
+
+        <!-- Article card -->
+        <article class="article-card" data-article="2">
+          <div class="article-image">
+            <img src="assets/images/article-2.jpg" alt="Article 2" onerror="this.parentNode.classList.add('no-img')" />
+            <div class="article-image-overlay"></div>
+          </div>
+          <div class="article-content">
+            <div class="article-meta">
+              <span class="article-tag">Technologie</span>
+              <span class="article-date mono">Mar 2025</span>
+            </div>
+            <h3 class="article-title">IA générative : infrastructure vs. modèles, où va la valeur ?</h3>
+            <p class="article-excerpt">La course aux LLMs masque une opportunité structurelle dans la couche infrastructure. Cartographie des acteurs et des marges.</p>
+            <a href="article.html?id=2" class="article-read mono">Lire →</a>
+          </div>
+        </article>
+
+        <!-- Article card -->
+        <article class="article-card" data-article="3">
+          <div class="article-image">
+            <img src="assets/images/article-3.jpg" alt="Article 3" onerror="this.parentNode.classList.add('no-img')" />
+            <div class="article-image-overlay"></div>
+          </div>
+          <div class="article-content">
+            <div class="article-meta">
+              <span class="article-tag">Géopolitique</span>
+              <span class="article-date mono">Fév 2025</span>
+            </div>
+            <h3 class="article-title">Fragmentation des chaînes d'approvisionnement : opportunités pour les marchés frontières</h3>
+            <p class="article-excerpt">Le nearshoring et le friend-shoring reconfigurent les flux commerciaux. Quels pays émergents en bénéficient le plus ?</p>
+            <a href="article.html?id=3" class="article-read mono">Lire →</a>
+          </div>
+        </article>
+
+        <!-- Article card -->
+        <article class="article-card" data-article="4">
+          <div class="article-image">
+            <img src="assets/images/article-4.jpg" alt="Article 4" onerror="this.parentNode.classList.add('no-img')" />
+            <div class="article-image-overlay"></div>
+          </div>
+          <div class="article-content">
+            <div class="article-meta">
+              <span class="article-tag">Finance</span>
+              <span class="article-date mono">Jan 2025</span>
+            </div>
+            <h3 class="article-title">Private equity en 2025 : la liquidité comme nouveau différenciateur</h3>
+            <p class="article-excerpt">Avec des exits gelés et des LPs sous pression, les GPs qui maîtrisent les solutions de secondaire prennent l'avantage.</p>
+            <a href="article.html?id=4" class="article-read mono">Lire →</a>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Financial Reports -->
+  <section class="section section-dark" id="reports">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag mono">02 — Reports</span>
+        <h2 class="section-title">Rapports financiers</h2>
+      </div>
+
+      <!-- Report tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="performance">Performance</button>
+        <button class="tab" data-tab="allocation">Allocation</button>
+        <button class="tab" data-tab="holdings">Holdings</button>
+      </div>
+
+      <!-- Performance tab -->
+      <div class="tab-panel active" id="tab-performance">
+        <div class="report-kpis">
+          <div class="kpi">
+            <span class="kpi-label mono">Rendement YTD</span>
+            <span class="kpi-value positive">+18.4%</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label mono">Rendement 1 an</span>
+            <span class="kpi-value positive">+34.2%</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label mono">Drawdown max</span>
+            <span class="kpi-value negative">−8.1%</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label mono">Sharpe ratio</span>
+            <span class="kpi-value">1.87</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label mono">Volatilité ann.</span>
+            <span class="kpi-value">12.3%</span>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label mono">Alpha vs S&P500</span>
+            <span class="kpi-value positive">+9.2%</span>
+          </div>
+        </div>
+
+        <div class="chart-row">
+          <div class="chart-card chart-wide">
+            <div class="chart-header">
+              <span class="chart-title mono">Évolution de la valeur du portefeuille</span>
+              <span class="chart-period mono">12 derniers mois</span>
+            </div>
+            <canvas id="chartPerformance" height="280"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title mono">Rendements mensuels</span>
+            </div>
+            <canvas id="chartMonthly" height="280"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Allocation tab -->
+      <div class="tab-panel" id="tab-allocation">
+        <div class="chart-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title mono">Répartition par classe d'actifs</span>
+            </div>
+            <canvas id="chartAllocation" height="300"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <span class="chart-title mono">Exposition géographique</span>
+            </div>
+            <canvas id="chartGeo" height="300"></canvas>
+          </div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-card chart-wide">
+            <div class="chart-header">
+              <span class="chart-title mono">Évolution de l'allocation (glissant 6 mois)</span>
+            </div>
+            <canvas id="chartAllocationHistory" height="260"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Holdings tab -->
+      <div class="tab-panel" id="tab-holdings">
+        <div class="table-wrapper">
+          <table class="holdings-table">
+            <thead>
+              <tr>
+                <th>Actif</th>
+                <th>Secteur</th>
+                <th class="mono">Poids</th>
+                <th class="mono">Prix d'entrée</th>
+                <th class="mono">Prix actuel</th>
+                <th class="mono">P&L</th>
+                <th class="mono">P&L %</th>
+              </tr>
+            </thead>
+            <tbody id="holdingsBody">
+              <tr>
+                <td><span class="asset-name">Nvidia Corp</span><span class="asset-ticker mono">NVDA</span></td>
+                <td><span class="sector-badge">Tech</span></td>
+                <td class="mono">14.2%</td>
+                <td class="mono">$312.40</td>
+                <td class="mono">$874.50</td>
+                <td class="mono positive">+$562.10</td>
+                <td class="mono positive">+179.9%</td>
+              </tr>
+              <tr>
+                <td><span class="asset-name">Microsoft Corp</span><span class="asset-ticker mono">MSFT</span></td>
+                <td><span class="sector-badge">Tech</span></td>
+                <td class="mono">11.8%</td>
+                <td class="mono">$280.15</td>
+                <td class="mono">$420.30</td>
+                <td class="mono positive">+$140.15</td>
+                <td class="mono positive">+50.0%</td>
+              </tr>
+              <tr>
+                <td><span class="asset-name">Alphabet Inc</span><span class="asset-ticker mono">GOOG</span></td>
+                <td><span class="sector-badge">Tech</span></td>
+                <td class="mono">9.4%</td>
+                <td class="mono">$130.20</td>
+                <td class="mono">$175.80</td>
+                <td class="mono positive">+$45.60</td>
+                <td class="mono positive">+35.0%</td>
+              </tr>
+              <tr>
+                <td><span class="asset-name">ASML Holding</span><span class="asset-ticker mono">ASML</span></td>
+                <td><span class="sector-badge">Semi</span></td>
+                <td class="mono">8.1%</td>
+                <td class="mono">€620.00</td>
+                <td class="mono">€840.20</td>
+                <td class="mono positive">+€220.20</td>
+                <td class="mono positive">+35.5%</td>
+              </tr>
+              <tr>
+                <td><span class="asset-name">Amazon.com Inc</span><span class="asset-ticker mono">AMZN</span></td>
+                <td><span class="sector-badge">E-comm</span></td>
+                <td class="mono">7.6%</td>
+                <td class="mono">$185.40</td>
+                <td class="mono">$196.10</td>
+                <td class="mono positive">+$10.70</td>
+                <td class="mono positive">+5.8%</td>
+              </tr>
+              <tr>
+                <td><span class="asset-name">iShares EM ETF</span><span class="asset-ticker mono">EEM</span></td>
+                <td><span class="sector-badge">ETF</span></td>
+                <td class="mono">6.9%</td>
+                <td class="mono">$42.10</td>
+                <td class="mono">$39.80</td>
+                <td class="mono negative">−$2.30</td>
+                <td class="mono negative">−5.5%</td>
+              </tr>
+              <tr>
+                <td><span class="asset-name">Palantir Tech</span><span class="asset-ticker mono">PLTR</span></td>
+                <td><span class="sector-badge">AI</span></td>
+                <td class="mono">5.3%</td>
+                <td class="mono">$18.90</td>
+                <td class="mono">$24.40</td>
+                <td class="mono positive">+$5.50</td>
+                <td class="mono positive">+29.1%</td>
+              </tr>
+              <tr>
+                <td><span class="asset-name">US Treasury 10Y</span><span class="asset-ticker mono">TNX</span></td>
+                <td><span class="sector-badge">Oblig.</span></td>
+                <td class="mono">12.0%</td>
+                <td class="mono">$96.20</td>
+                <td class="mono">$94.80</td>
+                <td class="mono negative">−$1.40</td>
+                <td class="mono negative">−1.5%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section" id="contact">
+    <div class="container container-narrow">
+      <div class="section-header">
+        <span class="section-tag mono">03 — Contact</span>
+        <h2 class="section-title">Entrer en contact</h2>
+      </div>
+      <p class="contact-sub">Pour toute question sur mes travaux, opportunités de collaboration ou simplement échanger sur les marchés.</p>
+      <a href="mailto:contact@xenon.ltd" class="contact-email mono">contact@xenon.ltd →</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-logo">XENON</span>
+        <span class="footer-copy mono">© 2025 — Tous droits réservés</span>
+        <div class="footer-links">
+          <a href="#articles">Articles</a>
+          <a href="#reports">Reports</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js"></script>
+</body>
+</html>
