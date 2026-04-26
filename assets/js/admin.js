@@ -135,9 +135,25 @@ function renderArticlesList() {
       </div>
       ${a.featured ? '<span class="article-row-featured mono">★ Featured</span>' : ''}
       <button class="article-row-edit" data-id="${a.id}">Modifier</button>
+      <button class="article-row-delete" data-id="${a.id}" title="Supprimer">✕</button>
     </div>`).join('');
-  list.querySelectorAll('[data-id]').forEach(btn => {
+  list.querySelectorAll('.article-row-edit').forEach(btn => {
     btn.addEventListener('click', () => openArticleForm(parseInt(btn.dataset.id)));
+  });
+  list.querySelectorAll('.article-row-delete').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = parseInt(btn.dataset.id);
+      const a = state.articles.find(x => x.id === id);
+      if (!confirm(`Supprimer "${a?.title}" ?`)) return;
+      state.articles = state.articles.filter(x => x.id !== id);
+      try {
+        await ghCommit('data/articles.json', state.articles, `Delete article: ${a?.title}`);
+        toast('Article supprimé.', 'success');
+      } catch (err) {
+        toast('Erreur GitHub : ' + err.message, 'error');
+      }
+      renderArticlesList();
+    });
   });
 }
 

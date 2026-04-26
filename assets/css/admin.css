@@ -269,6 +269,17 @@ button { cursor: pointer; font-family: var(--sans); }
   flex-shrink: 0;
 }
 .article-row-edit:hover { border-color: var(--white); color: var(--white); }
+.article-row-delete {
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  font-size: 14px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  flex-shrink: 0;
+  line-height: 1;
+}
+.article-row-delete:hover { color: var(--negative); border-color: var(--negative); }
 
 /* ─── Portfolio tabs ───────────────────────────────────────────── */
 .portfolio-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 28px; }
