@@ -500,7 +500,7 @@ async function applyLivePriceToRow(tr, i) {
   }
 
   if (!priceResult) {
-    if (priceEl) { priceEl.textContent = '—'; priceEl.className = 'price-live mono'; }
+    if (priceEl) { priceEl.textContent = 'N/D'; priceEl.className = 'price-live mono price-error'; priceEl.title = 'Impossible de récupérer le prix'; }
     return;
   }
   const sym      = priceResult.currency === 'EUR' ? '€' : '$';

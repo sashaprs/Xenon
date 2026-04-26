@@ -35,7 +35,7 @@ export default async function handler(req, res) {
     'Origin': 'https://finance.yahoo.com',
   };
 
-  for (const base of ['https://query1.finance.yahoo.com', 'https://query2.finance.yahoo.com']) {
+  for (const base of ['https://query2.finance.yahoo.com', 'https://query1.finance.yahoo.com']) {
     try {
       const r = await fetch(`${base}/v10/finance/quoteSummary/${enc}?modules=${modules}`, { headers });
       if (!r.ok) continue;
