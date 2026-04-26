@@ -383,6 +383,7 @@ document.querySelectorAll('.ptab').forEach(tab => {
     tab.classList.add('active');
     $('ptab-' + tab.dataset.ptab)?.classList.add('active');
     if (tab.dataset.ptab === 'allocation') renderComputedAllocations();
+    if (tab.dataset.ptab === 'holdings' && !window._holdingsPricesLoaded) autoRefreshPrices();
   });
 });
 
@@ -402,6 +403,20 @@ function loadPortfolioForm() {
   $('kAlpha').value = p.kpis.alpha || '';
   $('kAlphaPos').checked = p.kpis.alphaPositive !== false;
   renderHoldingsAdmin(p.holdings || []);
+  /* auto-fetch prices — run in background, don't block UI */
+  autoRefreshPrices();
+}
+
+async function autoRefreshPrices() {
+  if (window._holdingsPricesLoaded) return;
+  window._holdingsPricesLoaded = true;
+  const rows = Array.from($('holdingsAdminBody').querySelectorAll('tr'));
+  if (!rows.length) return;
+  const btn = $('refreshPricesBtn');
+  if (btn) { btn.textContent = '⟳ Actualisation…'; btn.disabled = true; }
+  for (const tr of rows) await applyLivePriceToRow(tr, parseInt(tr.dataset.i));
+  updateWeights();
+  if (btn) { btn.textContent = '⟳ Actualiser les prix'; btn.disabled = false; }
 }
 
 /* ─── Sectors list ─────────────────────────────────────────────── */
@@ -629,12 +644,14 @@ $('addHoldingBtn').addEventListener('click', () => {
 });
 
 $('refreshPricesBtn').addEventListener('click', async () => {
+  window._holdingsPricesLoaded = false; /* allow re-run */
   const btn = $('refreshPricesBtn');
   btn.textContent = '⟳ Actualisation…';
   btn.disabled = true;
   const rows = Array.from($('holdingsAdminBody').querySelectorAll('tr'));
   for (const tr of rows) await applyLivePriceToRow(tr, parseInt(tr.dataset.i));
   updateWeights();
+  window._holdingsPricesLoaded = true;
   btn.textContent = '⟳ Actualiser les prix';
   btn.disabled = false;
   toast('Prix actualisés.', 'success');
