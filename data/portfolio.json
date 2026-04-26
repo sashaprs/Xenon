@@ -427,6 +427,17 @@
       "pnl": "−$1.40",
       "pnlPct": "−1.5%",
       "positive": false
+    },
+    {
+      "name": "2CRSI",
+      "ticker": "AL2SI.PA",
+      "sector": "Tech",
+      "weight": "90%",
+      "entryPrice": "23",
+      "currentPrice": "",
+      "pnl": "",
+      "pnlPct": "",
+      "positive": true
     }
   ]
 }
