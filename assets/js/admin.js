@@ -31,8 +31,8 @@ function setView(v) {
 function getToken() { return localStorage.getItem('gh_token') || ''; }
 
 async function ghGet(path) {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, {
-    headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/vnd.github.v3+json' }
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&_=${Date.now()}`, {
+    headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/vnd.github.v3+json', 'Cache-Control': 'no-cache' }
   });
   if (!r.ok) throw new Error(`GitHub GET failed: ${r.status}`);
   return r.json();
@@ -54,11 +54,15 @@ async function ghCommit(path, content, message) {
   return r.json();
 }
 
+function b64decode(b64) {
+  return JSON.parse(new TextDecoder('utf-8').decode(Uint8Array.from(atob(b64.replace(/\n/g, '')), c => c.charCodeAt(0))));
+}
+
 async function loadRemoteData() {
   try {
     const [af, pf] = await Promise.all([ghGet('data/articles.json'), ghGet('data/portfolio.json')]);
-    state.articles = JSON.parse(atob(af.content));
-    state.portfolio = JSON.parse(atob(pf.content));
+    state.articles = b64decode(af.content);
+    state.portfolio = b64decode(pf.content);
   } catch {
     /* fallback to local fetch */
     const [a, p] = await Promise.all([fetch('data/articles.json').then(r=>r.json()), fetch('data/portfolio.json').then(r=>r.json())]);
@@ -68,12 +72,21 @@ async function loadRemoteData() {
 }
 
 /* ─── Auth ─────────────────────────────────────────────────────── */
-async function checkAuth() {
-  const stored = localStorage.getItem('pw_hash') || DEFAULT_PASS_HASH;
-  const hash = await sha256('xenon2024');
-  // init default hash
-  if (!localStorage.getItem('pw_hash')) localStorage.setItem('pw_hash', hash);
+async function fetchRemoteHash() {
+  try {
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/config.json?_=${Date.now()}`);
+    if (r.ok) { const c = await r.json(); return c.pwHash || null; }
+  } catch {}
+  return null;
+}
 
+async function getStoredHash() {
+  const remote = await fetchRemoteHash();
+  if (remote) { localStorage.setItem('pw_hash', remote); return remote; }
+  return localStorage.getItem('pw_hash') || DEFAULT_PASS_HASH;
+}
+
+async function checkAuth() {
   if (localStorage.getItem('admin_session') === '1') {
     showApp();
   } else {
@@ -86,7 +99,7 @@ $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const pw = $('loginPassword').value;
   const hash = await sha256(pw);
-  const stored = localStorage.getItem('pw_hash') || await sha256('xenon2024');
+  const stored = await getStoredHash();
   if (hash === stored) {
     localStorage.setItem('admin_session', '1');
     showApp();
@@ -479,11 +492,22 @@ $('changePasswordBtn').addEventListener('click', async () => {
   const cp = $('confirmPassword').value;
   if (!np) { toast('Entrez un mot de passe', 'error'); return; }
   if (np !== cp) { toast('Les mots de passe ne correspondent pas', 'error'); return; }
+  if (!getToken()) { toast('Token GitHub requis pour sauvegarder le mot de passe', 'error'); return; }
   const hash = await sha256(np);
-  localStorage.setItem('pw_hash', hash);
-  $('newPassword').value = '';
-  $('confirmPassword').value = '';
-  toast('Mot de passe modifié.', 'success');
+  $('changePasswordBtn').textContent = 'Enregistrement…';
+  $('changePasswordBtn').disabled = true;
+  try {
+    await ghCommit('data/config.json', { pwHash: hash }, 'Update admin password');
+    localStorage.setItem('pw_hash', hash);
+    $('newPassword').value = '';
+    $('confirmPassword').value = '';
+    toast('Mot de passe modifié et sauvegardé.', 'success');
+  } catch (err) {
+    toast('Erreur GitHub : ' + err.message, 'error');
+  } finally {
+    $('changePasswordBtn').textContent = 'Changer le mot de passe';
+    $('changePasswordBtn').disabled = false;
+  }
 });
 
 /* ─── Boot ─────────────────────────────────────────────────────── */
