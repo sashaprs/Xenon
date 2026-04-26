@@ -14,201 +14,55 @@
     "alphaPositive": true
   },
   "performance": {
-    "labels": [
-      "Avr",
-      "Mai",
-      "Jui",
-      "Juil",
-      "Aoû",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Déc",
-      "Jan",
-      "Fév",
-      "Mar"
-    ],
-    "portfolio": [
-      100,
-      103.2,
-      108.4,
-      106.1,
-      111.8,
-      115.3,
-      112.9,
-      118.6,
-      122.4,
-      127.1,
-      131.8,
-      134.2
-    ],
-    "benchmark": [
-      100,
-      101.8,
-      104.2,
-      102.6,
-      107.1,
-      109.4,
-      107.8,
-      111.2,
-      113.8,
-      116.4,
-      118.2,
-      120.6
-    ]
+    "1w": {
+      "labels": ["22 Avr", "23 Avr", "24 Avr", "25 Avr", "26 Avr"],
+      "portfolio": [100, 99.5, 100.7, 100.5, 101.0],
+      "benchmark": [100, 99.4, 100.4, 100.2, 100.6]
+    },
+    "1m": {
+      "labels": ["27 Mar", "28 Mar", "31 Mar", "01 Avr", "03 Avr", "04 Avr", "07 Avr", "08 Avr", "09 Avr", "10 Avr", "11 Avr", "14 Avr", "15 Avr", "16 Avr", "17 Avr", "22 Avr", "23 Avr", "24 Avr", "25 Avr", "26 Avr"],
+      "portfolio": [100, 99.8, 100.3, 100.1, 100.5, 99.9, 100.9, 100.5, 101.2, 101.5, 101.0, 100.7, 101.3, 101.7, 101.4, 101.9, 100.8, 100.1, 101.6, 101.8],
+      "benchmark": [100, 99.8, 100.2, 100.1, 100.4, 100.2, 100.7, 100.5, 100.8, 101.1, 100.8, 100.7, 101.0, 101.3, 101.2, 101.5, 101.2, 100.9, 101.5, 101.8]
+    },
+    "1y": {
+      "labels": ["Avr", "Mai", "Jui", "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc", "Jan", "Fév", "Mar"],
+      "portfolio": [100, 103.2, 108.4, 106.1, 111.8, 115.3, 112.9, 118.6, 122.4, 127.1, 131.8, 134.2],
+      "benchmark": [100, 101.8, 104.2, 102.6, 107.1, 109.4, 107.8, 111.2, 113.8, 116.4, 118.2, 120.6]
+    },
+    "all": {
+      "labels": ["Avr 24", "Jui 24", "Sep 24", "Déc 24", "Mar 25", "Jui 25", "Sep 25", "Déc 25", "Mar 26"],
+      "portfolio": [100, 115.8, 112.3, 130.2, 140.6, 158.3, 151.9, 172.4, 181.2],
+      "benchmark": [100, 107.2, 104.8, 116.3, 122.8, 128.4, 124.1, 132.7, 138.3]
+    }
   },
   "monthlyReturns": {
-    "labels": [
-      "Avr",
-      "Mai",
-      "Jui",
-      "Juil",
-      "Aoû",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Déc",
-      "Jan",
-      "Fév"
-    ],
-    "values": [
-      3.2,
-      5,
-      -2.1,
-      5.4,
-      3.1,
-      -2.1,
-      5,
-      3.2,
-      3.8,
-      3.7,
-      1.8
-    ]
+    "labels": ["Avr", "Mai", "Jui", "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc", "Jan", "Fév"],
+    "values": [3.2, 5, -2.1, 5.4, 3.1, -2.1, 5, 3.2, 3.8, 3.7, 1.8]
   },
   "allocationByAsset": [
-    {
-      "label": "Actions Tech",
-      "value": 38
-    },
-    {
-      "label": "Actions Finance",
-      "value": 18
-    },
-    {
-      "label": "Émergents",
-      "value": 14
-    },
-    {
-      "label": "Obligations",
-      "value": 16
-    },
-    {
-      "label": "Liquidités",
-      "value": 8
-    },
-    {
-      "label": "Commodités",
-      "value": 6
-    }
+    { "label": "Actions Tech", "value": 38 },
+    { "label": "Actions Finance", "value": 18 },
+    { "label": "Émergents", "value": 14 },
+    { "label": "Obligations", "value": 16 },
+    { "label": "Liquidités", "value": 8 },
+    { "label": "Commodités", "value": 6 }
   ],
   "allocationByGeo": [
-    {
-      "label": "Amérique du Nord",
-      "value": 52
-    },
-    {
-      "label": "Europe",
-      "value": 22
-    },
-    {
-      "label": "Asie-Pacifique",
-      "value": 14
-    },
-    {
-      "label": "Marchés émergents",
-      "value": 8
-    },
-    {
-      "label": "Autres",
-      "value": 4
-    }
+    { "label": "Amérique du Nord", "value": 52 },
+    { "label": "Europe", "value": 22 },
+    { "label": "Asie-Pacifique", "value": 14 },
+    { "label": "Marchés émergents", "value": 8 },
+    { "label": "Autres", "value": 4 }
   ],
   "allocationHistory": {
-    "labels": [
-      "Oct",
-      "Nov",
-      "Déc",
-      "Jan",
-      "Fév",
-      "Mar"
-    ],
+    "labels": ["Oct", "Nov", "Déc", "Jan", "Fév", "Mar"],
     "datasets": [
-      {
-        "label": "Tech",
-        "data": [
-          35,
-          36,
-          37,
-          38,
-          38,
-          38
-        ]
-      },
-      {
-        "label": "Finance",
-        "data": [
-          20,
-          19,
-          19,
-          18,
-          18,
-          18
-        ]
-      },
-      {
-        "label": "Émergents",
-        "data": [
-          12,
-          13,
-          13,
-          14,
-          14,
-          14
-        ]
-      },
-      {
-        "label": "Obligations",
-        "data": [
-          18,
-          17,
-          17,
-          16,
-          16,
-          16
-        ]
-      },
-      {
-        "label": "Liquidités",
-        "data": [
-          10,
-          10,
-          9,
-          8,
-          8,
-          8
-        ]
-      },
-      {
-        "label": "Commodités",
-        "data": [
-          5,
-          5,
-          5,
-          6,
-          6,
-          6
-        ]
-      }
+      { "label": "Tech", "data": [35, 36, 37, 38, 38, 38] },
+      { "label": "Finance", "data": [20, 19, 19, 18, 18, 18] },
+      { "label": "Émergents", "data": [12, 13, 13, 14, 14, 14] },
+      { "label": "Obligations", "data": [18, 17, 17, 16, 16, 16] },
+      { "label": "Liquidités", "data": [10, 10, 9, 8, 8, 8] },
+      { "label": "Commodités", "data": [5, 5, 5, 6, 6, 6] }
     ]
   },
   "holdings": [
@@ -291,7 +145,7 @@
     },
     {
       "name": "US Treasury 10Y",
-      "ticker": "TNX",
+      "ticker": "^TNX",
       "sector": "Oblig.",
       "weight": "12.0%",
       "entryPrice": "$96.20",
@@ -299,17 +153,6 @@
       "pnl": "−$1.40",
       "pnlPct": "−1.5%",
       "positive": false
-    },
-    {
-      "name": "sasha",
-      "ticker": "dkcjsk",
-      "sector": "ekcz",
-      "weight": "",
-      "entryPrice": "",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
-      "positive": true
     }
   ]
 }

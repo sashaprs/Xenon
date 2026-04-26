@@ -311,6 +311,16 @@ button { cursor: pointer; font-family: var(--sans); }
 .admin-table .delete-row:hover { color: var(--negative); }
 .admin-table select { background: var(--surface2); border: 1px solid var(--border2); color: var(--white); font-family: var(--mono); font-size: 11px; padding: 3px 6px; border-radius: 2px; outline: none; }
 
+/* ─── Holdings live price ──────────────────────────────────────── */
+.holdings-admin-toolbar { display: flex; gap: 10px; margin-bottom: 10px; }
+.holdings-hint { font-size: 10.5px; color: var(--muted); margin-bottom: 14px; letter-spacing: 0.04em; }
+.price-live { font-size: 12px; color: var(--white); padding: 2px 0; display: inline-block; min-width: 60px; }
+.price-live.fetching { color: var(--accent); animation: blink 0.8s ease infinite; }
+.pnl-live { font-size: 12px; min-width: 55px; display: inline-block; }
+.pnl-live.positive { color: var(--positive); }
+.pnl-live.negative { color: var(--negative); }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
 /* ─── Allocation ───────────────────────────────────────────────── */
 .alloc-section { margin-bottom: 32px; }
 .alloc-title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }

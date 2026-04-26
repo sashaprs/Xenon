@@ -200,13 +200,17 @@
 
         <!-- Holdings -->
         <div class="ptab-panel" id="ptab-holdings">
-          <button class="btn-ghost" id="addHoldingBtn" style="margin-bottom:16px">+ Ajouter une ligne</button>
+          <div class="holdings-admin-toolbar">
+            <button class="btn-ghost" id="addHoldingBtn">+ Ajouter une ligne</button>
+            <button class="btn-ghost" id="refreshPricesBtn">⟳ Actualiser les prix</button>
+          </div>
+          <p class="holdings-hint mono">Entrez le ticker puis le prix d'entrée — le prix actuel et la performance se calculent automatiquement.</p>
           <div class="table-wrapper">
             <table class="admin-table" id="holdingsAdminTable">
               <thead>
                 <tr>
                   <th>Nom</th><th>Ticker</th><th>Secteur</th><th>Poids</th>
-                  <th>Prix entrée</th><th>Prix actuel</th><th>P&L</th><th>P&L %</th><th>+/-</th><th></th>
+                  <th>Prix entrée</th><th>Prix actuel</th><th>Perf.</th><th></th>
                 </tr>
               </thead>
               <tbody id="holdingsAdminBody"></tbody>
@@ -344,6 +348,6 @@
     </main>
   </div>
 
-  <script src="assets/js/admin.js?v=5"></script>
+  <script src="assets/js/admin.js?v=6"></script>
 </body>
 </html>

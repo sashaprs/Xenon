@@ -38,6 +38,21 @@ Chart.defaults.font.size = 10;
 const PALETTE = ['#c8ff40','#4ade80','#60a5fa','rgba(240,240,240,0.2)','rgba(240,240,240,0.1)','#f59e0b'];
 const TOOLTIP = { backgroundColor: '#111', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12 };
 
+/* ─── Live price fetch ─────────────────────────────────────────── */
+async function fetchLivePrice(ticker) {
+  try {
+    const r = await fetch(`/api/price?ticker=${encodeURIComponent(ticker)}&range=1d`);
+    if (!r.ok) return null;
+    const data = await r.json();
+    const result = data.chart?.result?.[0];
+    if (!result) return null;
+    return {
+      price: result.meta.regularMarketPrice,
+      currency: result.meta.currency || 'USD',
+    };
+  } catch { return null; }
+}
+
 /* ─── Render articles ──────────────────────────────────────────── */
 function renderArticles(articles) {
   const grid = document.getElementById('articlesGrid');
@@ -90,29 +105,53 @@ function renderKPIs(kpis) {
 function renderHoldings(holdings) {
   const tbody = document.getElementById('holdingsBody');
   if (!tbody) return;
-  tbody.innerHTML = holdings.map(h => `
+  tbody.innerHTML = holdings.map((h, i) => `
     <tr>
       <td><span class="asset-name">${h.name}</span><span class="asset-ticker mono">${h.ticker}</span></td>
       <td><span class="sector-badge">${h.sector}</span></td>
       <td class="mono">${h.weight}</td>
       <td class="mono">${h.entryPrice}</td>
-      <td class="mono">${h.currentPrice}</td>
+      <td class="mono" id="live-price-${i}">${h.currentPrice}</td>
       <td class="mono ${h.positive ? 'positive' : 'negative'}">${h.pnl}</td>
-      <td class="mono ${h.positive ? 'positive' : 'negative'}">${h.pnlPct}</td>
+      <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnl-${i}">${h.pnlPct}</td>
     </tr>`).join('');
+
+  /* update with live prices after render */
+  holdings.forEach((h, i) => {
+    if (!h.ticker) return;
+    fetchLivePrice(h.ticker).then(result => {
+      if (!result) return;
+      const sym = result.currency === 'EUR' ? '€' : '$';
+      const price = result.price;
+      const priceCell = document.getElementById(`live-price-${i}`);
+      if (priceCell) priceCell.textContent = `${sym}${price.toFixed(2)}`;
+
+      const entryNum = parseFloat(h.entryPrice.replace(/[^0-9.]/g, ''));
+      if (!entryNum) return;
+      const pct = (price - entryNum) / entryNum * 100;
+      const positive = pct >= 0;
+      const pctStr = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
+      const pnlCell = document.getElementById(`live-pnl-${i}`);
+      if (pnlCell) { pnlCell.textContent = pctStr; pnlCell.className = `mono ${positive ? 'positive' : 'negative'}`; }
+    });
+  });
 }
 
 /* ─── Performance charts ───────────────────────────────────────── */
+let perfChart = null;
+
 function initPerformanceCharts(p) {
   const ctxPerf = document.getElementById('chartPerformance');
   if (ctxPerf) {
-    new Chart(ctxPerf, {
+    const perfData = p.performance?.['1y'] || p.performance;
+
+    perfChart = new Chart(ctxPerf, {
       type: 'line',
       data: {
-        labels: p.performance.labels,
+        labels: perfData.labels,
         datasets: [
-          { label: 'Portefeuille', data: p.performance.portfolio, borderColor: '#c8ff40', backgroundColor: 'rgba(200,255,64,0.05)', borderWidth: 1.5, fill: true, tension: 0.3, pointRadius: 0, pointHoverRadius: 4 },
-          { label: 'S&P 500', data: p.performance.benchmark, borderColor: 'rgba(240,240,240,0.2)', backgroundColor: 'transparent', borderWidth: 1, fill: false, tension: 0.3, pointRadius: 0, borderDash: [4, 4] },
+          { label: 'Portefeuille', data: perfData.portfolio, borderColor: '#c8ff40', backgroundColor: 'rgba(200,255,64,0.05)', borderWidth: 1.5, fill: true, tension: 0.3, pointRadius: 0, pointHoverRadius: 4 },
+          { label: 'S&P 500', data: perfData.benchmark, borderColor: 'rgba(240,240,240,0.2)', backgroundColor: 'transparent', borderWidth: 1, fill: false, tension: 0.3, pointRadius: 0, borderDash: [4, 4] },
         ],
       },
       options: {
@@ -122,7 +161,24 @@ function initPerformanceCharts(p) {
         scales: { x: { grid: { color: 'rgba(255,255,255,0.05)' } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => v.toFixed(0) } } },
       },
     });
+
+    /* period toggle */
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const period = btn.dataset.period;
+        const data = window._portfolio?.performance?.[period];
+        if (data && perfChart) {
+          perfChart.data.labels = data.labels;
+          perfChart.data.datasets[0].data = data.portfolio;
+          perfChart.data.datasets[1].data = data.benchmark;
+          perfChart.update('active');
+        }
+      });
+    });
   }
+
   const ctxM = document.getElementById('chartMonthly');
   if (ctxM) {
     new Chart(ctxM, {

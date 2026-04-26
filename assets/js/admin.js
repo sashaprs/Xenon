@@ -408,48 +408,112 @@ function loadPortfolioForm() {
   renderAllocAdmin('allocGeo', p.allocationByGeo || []);
 }
 
+/* ─── Live price fetch ─────────────────────────────────────────── */
+async function fetchLivePrice(ticker) {
+  try {
+    const r = await fetch(`/api/price?ticker=${encodeURIComponent(ticker)}&range=1d`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    const data = await r.json();
+    const result = data.chart?.result?.[0];
+    if (!result) return null;
+    return { price: result.meta.regularMarketPrice, currency: result.meta.currency || 'USD' };
+  } catch { return null; }
+}
+
+async function applyLivePriceToRow(tr, i) {
+  const ticker = tr.querySelector('.h-ticker')?.value.trim().toUpperCase();
+  if (!ticker) return;
+  const priceEl = $(`hprice-${i}`);
+  const pnlEl = $(`hpnl-${i}`);
+  if (priceEl) { priceEl.textContent = '…'; priceEl.className = 'price-live mono fetching'; }
+  const result = await fetchLivePrice(ticker);
+  if (!result) { if (priceEl) { priceEl.textContent = '—'; priceEl.className = 'price-live mono'; } return; }
+  const sym = result.currency === 'EUR' ? '€' : '$';
+  const price = result.price;
+  const priceStr = `${sym}${price.toFixed(2)}`;
+  if (priceEl) { priceEl.textContent = priceStr; priceEl.className = 'price-live mono'; }
+  tr.dataset.currentPrice = priceStr;
+  const entry = parseFloat(tr.querySelector('.h-entry')?.value.replace(/[^0-9.]/g, ''));
+  if (!entry) return;
+  const pct = (price - entry) / entry * 100;
+  const positive = pct >= 0;
+  const pctStr = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
+  const pnlStr = `${positive ? '+' : ''}${sym}${Math.abs(price - entry).toFixed(2)}`;
+  tr.dataset.pnl = pnlStr;
+  tr.dataset.pnlPct = pctStr;
+  tr.dataset.positive = positive;
+  if (pnlEl) { pnlEl.textContent = pctStr; pnlEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
+}
+
 /* holdings admin */
 function renderHoldingsAdmin(holdings) {
   const tbody = $('holdingsAdminBody');
   tbody.innerHTML = holdings.map((h, i) => `
-    <tr data-i="${i}">
-      <td><input value="${h.name}" placeholder="Nom" /></td>
-      <td><input value="${h.ticker}" placeholder="TICK" /></td>
-      <td><input value="${h.sector}" placeholder="Secteur" /></td>
-      <td><input value="${h.weight}" placeholder="14.2%" /></td>
-      <td><input value="${h.entryPrice}" placeholder="$100" /></td>
-      <td><input value="${h.currentPrice}" placeholder="$120" /></td>
-      <td><input value="${h.pnl}" placeholder="+$20" /></td>
-      <td><input value="${h.pnlPct}" placeholder="+20%" /></td>
-      <td>
-        <select>
-          <option value="true" ${h.positive ? 'selected' : ''}>↑</option>
-          <option value="false" ${!h.positive ? 'selected' : ''}>↓</option>
-        </select>
-      </td>
+    <tr data-i="${i}" data-current-price="${h.currentPrice || ''}" data-pnl="${h.pnl || ''}" data-pnl-pct="${h.pnlPct || ''}" data-positive="${h.positive}">
+      <td><input class="h-name" value="${h.name || ''}" placeholder="Nom" /></td>
+      <td><input class="h-ticker" value="${h.ticker || ''}" placeholder="TICK" style="text-transform:uppercase" /></td>
+      <td><input class="h-sector" value="${h.sector || ''}" placeholder="Secteur" /></td>
+      <td><input class="h-weight" value="${h.weight || ''}" placeholder="14.2%" /></td>
+      <td><input class="h-entry" value="${h.entryPrice || ''}" placeholder="$100" /></td>
+      <td><span class="price-live mono" id="hprice-${i}">${h.currentPrice || '—'}</span></td>
+      <td><span class="pnl-live mono ${h.positive ? 'positive' : h.positive === false ? 'negative' : ''}" id="hpnl-${i}">${h.pnlPct || '—'}</span></td>
       <td><button class="delete-row" data-i="${i}">✕</button></td>
     </tr>`).join('');
-  tbody.querySelectorAll('.delete-row').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const holdings = collectHoldings();
-      holdings.splice(parseInt(btn.dataset.i), 1);
-      renderHoldingsAdmin(holdings);
+
+  tbody.querySelectorAll('tr').forEach((tr, i) => {
+    tr.querySelector('.h-ticker').addEventListener('blur', () => applyLivePriceToRow(tr, i));
+    tr.querySelector('.h-entry').addEventListener('blur', () => {
+      const priceEl = $(`hprice-${i}`);
+      const priceStr = priceEl?.textContent;
+      if (!priceStr || priceStr === '—' || priceStr === '…') return;
+      const price = parseFloat(priceStr.replace(/[^0-9.]/g, ''));
+      const sym = priceStr.includes('€') ? '€' : '$';
+      const entry = parseFloat(tr.querySelector('.h-entry').value.replace(/[^0-9.]/g, ''));
+      if (!price || !entry) return;
+      const pct = (price - entry) / entry * 100;
+      const positive = pct >= 0;
+      const pctStr = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
+      tr.dataset.pnl = `${positive ? '+' : ''}${sym}${Math.abs(price - entry).toFixed(2)}`;
+      tr.dataset.pnlPct = pctStr;
+      tr.dataset.positive = positive;
+      const pnlEl = $(`hpnl-${i}`);
+      if (pnlEl) { pnlEl.textContent = pctStr; pnlEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
+    });
+    const deleteBtn = tr.querySelector('.delete-row');
+    deleteBtn.addEventListener('click', () => {
+      const h = collectHoldings();
+      h.splice(parseInt(deleteBtn.dataset.i), 1);
+      renderHoldingsAdmin(h);
     });
   });
 }
 
 function collectHoldings() {
-  return Array.from($('holdingsAdminBody').querySelectorAll('tr')).map(tr => {
-    const inputs = tr.querySelectorAll('input');
-    const sel = tr.querySelector('select');
-    return { name: inputs[0].value, ticker: inputs[1].value, sector: inputs[2].value, weight: inputs[3].value, entryPrice: inputs[4].value, currentPrice: inputs[5].value, pnl: inputs[6].value, pnlPct: inputs[7].value, positive: sel.value === 'true' };
-  });
+  return Array.from($('holdingsAdminBody').querySelectorAll('tr')).map(tr => ({
+    name: tr.querySelector('.h-name').value,
+    ticker: tr.querySelector('.h-ticker').value,
+    sector: tr.querySelector('.h-sector').value,
+    weight: tr.querySelector('.h-weight').value,
+    entryPrice: tr.querySelector('.h-entry').value,
+    currentPrice: tr.dataset.currentPrice || '',
+    pnl: tr.dataset.pnl || '',
+    pnlPct: tr.dataset.pnlPct || '',
+    positive: tr.dataset.positive !== 'false',
+  }));
 }
 
 $('addHoldingBtn').addEventListener('click', () => {
   const h = collectHoldings();
   h.push({ name: '', ticker: '', sector: '', weight: '', entryPrice: '', currentPrice: '', pnl: '', pnlPct: '', positive: true });
   renderHoldingsAdmin(h);
+});
+
+$('refreshPricesBtn').addEventListener('click', async () => {
+  const rows = Array.from($('holdingsAdminBody').querySelectorAll('tr'));
+  for (const tr of rows) {
+    await applyLivePriceToRow(tr, parseInt(tr.dataset.i));
+  }
+  toast('Prix actualisés.', 'success');
 });
 
 /* allocation admin */

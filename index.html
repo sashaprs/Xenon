@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=5" />
+  <link rel="stylesheet" href="assets/css/style.css?v=6" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -90,7 +90,12 @@
           <div class="chart-card chart-wide">
             <div class="chart-header">
               <span class="chart-title mono">Évolution du portefeuille</span>
-              <span class="chart-period mono">12 derniers mois</span>
+              <div class="chart-periods">
+                <button class="period-btn mono" data-period="1w">1S</button>
+                <button class="period-btn mono" data-period="1m">1M</button>
+                <button class="period-btn mono active" data-period="1y">1A</button>
+                <button class="period-btn mono" data-period="all">Tout</button>
+              </div>
             </div>
             <div class="chart-wrap" style="height:200px"><canvas id="chartPerformance"></canvas></div>
           </div>
@@ -190,6 +195,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=5"></script>
+  <script src="assets/js/main.js?v=6"></script>
 </body>
 </html>

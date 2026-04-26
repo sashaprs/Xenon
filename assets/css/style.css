@@ -429,6 +429,27 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   color: rgba(240,240,240,0.22);
 }
 
+/* ─── Period toggle ────────────────────────────────────────────── */
+.chart-periods {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.period-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: rgba(240,240,240,0.3);
+  padding: 3px 9px;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.18s;
+  font-family: var(--mono);
+}
+.period-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.2); }
+.period-btn.active { background: rgba(200,255,64,0.08); border-color: var(--accent); color: var(--accent); }
+
 /* ─── Holdings table ───────────────────────────────────────────── */
 .table-wrapper { overflow-x: auto; }
 .holdings-table {
