@@ -430,9 +430,13 @@ function sectorOptions(current) {
 }
 
 /* ─── Live price fetch ─────────────────────────────────────────── */
+function getPriceApiKey() { return localStorage.getItem('price_api_key') || ''; }
+
 async function fetchLivePrice(ticker) {
   try {
-    const r = await fetch(`/api/price?ticker=${encodeURIComponent(ticker)}&range=1d`, { cache: 'no-store' });
+    const key = getPriceApiKey();
+    const keyParam = key ? `&key=${encodeURIComponent(key)}` : '';
+    const r = await fetch(`/api/price?ticker=${encodeURIComponent(ticker)}&range=1d${keyParam}`, { cache: 'no-store' });
     if (!r.ok) return null;
     const data = await r.json();
     const result = data.chart?.result?.[0];
@@ -973,7 +977,20 @@ function loadSettings() {
   const token = localStorage.getItem('gh_token') || '';
   $('ghToken').value = token ? '••••••••••••••••' : '';
   $('tokenStatus').textContent = token ? '✓ Token enregistré' : '';
+
+  const priceKey = localStorage.getItem('price_api_key') || '';
+  $('priceApiKey').value = priceKey ? '••••••••••••••••' : '';
+  $('priceKeyStatus').textContent = priceKey ? '✓ Clé enregistrée' : '';
 }
+
+$('savePriceKeyBtn').addEventListener('click', () => {
+  const val = $('priceApiKey').value.trim();
+  if (!val || val.startsWith('•')) { toast('Collez une nouvelle clé', 'error'); return; }
+  localStorage.setItem('price_api_key', val);
+  $('priceApiKey').value = '••••••••••••••••';
+  $('priceKeyStatus').textContent = '✓ Clé enregistrée';
+  toast('Clé API enregistrée. Cliquez sur "Actualiser les prix".', 'success');
+});
 
 $('saveTokenBtn').addEventListener('click', () => {
   const val = $('ghToken').value.trim();

@@ -388,6 +388,22 @@
         </div>
 
         <div class="settings-sections">
+          <div class="settings-card settings-card--highlight">
+            <h3 class="settings-title mono">Clé API — Prix boursiers</h3>
+            <p class="settings-desc">
+              Nécessaire pour récupérer les prix en temps réel. Créez un compte gratuit sur
+              <strong>twelvedata.com</strong> (gratuit, sans carte de crédit, 800 requêtes/jour).
+              Puis copiez votre clé API ici.<br>
+              <a href="https://twelvedata.com/apikey" target="_blank" rel="noopener" style="color:var(--accent)">→ Obtenir ma clé gratuite</a>
+            </p>
+            <div class="field">
+              <label class="field-label mono">Clé API Twelve Data</label>
+              <input type="password" id="priceApiKey" class="field-input" placeholder="Collez votre clé ici…" autocomplete="off" />
+            </div>
+            <button class="btn-primary" id="savePriceKeyBtn">Enregistrer la clé</button>
+            <span class="token-status mono" id="priceKeyStatus"></span>
+          </div>
+
           <div class="settings-card">
             <h3 class="settings-title mono">Token GitHub</h3>
             <p class="settings-desc">Nécessaire pour publier les modifications sur le site. Créez un token sur <strong>github.com → Settings → Developer settings → Personal access tokens</strong> avec la permission <code class="mono">Contents: Read &amp; Write</code> sur le repo <code class="mono">sashaprs/Xenon</code>.</p>
@@ -417,6 +433,6 @@
     </main>
   </div>
 
-  <script src="assets/js/admin.js?v=11"></script>
+  <script src="assets/js/admin.js?v=12"></script>
 </body>
 </html>
