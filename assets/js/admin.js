@@ -204,28 +204,74 @@ function setImagePreview(src) {
 }
 
 $('imageUrl').addEventListener('input', e => setImagePreview(e.target.value));
-$('removeImage').addEventListener('click', () => { $('imageUrl').value = ''; $('imageFile').value = ''; setImagePreview(''); });
-
-$('imageFile').addEventListener('change', e => {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (file.size > 1024 * 1024) { toast('Image trop grande (max 1MB). Utilisez une URL.', 'error'); return; }
-  const reader = new FileReader();
-  reader.onload = ev => { $('imageUrl').value = ev.target.result; setImagePreview(ev.target.result); };
-  reader.readAsDataURL(file);
+$('removeImage').addEventListener('click', () => {
+  $('imageUrl').value = '';
+  $('imageFile').value = '';
+  setImagePreview('');
 });
+
+async function uploadImageToGitHub(file) {
+  if (!getToken()) throw new Error('Token GitHub manquant. Configurez-le dans Paramètres.');
+  const ext = file.name.split('.').pop().toLowerCase();
+  const filename = `${Date.now()}.${ext}`;
+  const path = `assets/images/${filename}`;
+
+  // Convert to base64
+  const arrayBuffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binary += String.fromCharCode(...bytes.slice(i, i + 8192));
+  }
+  const base64 = btoa(binary);
+
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${getToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: `Upload image: ${filename}`, content: base64, branch: BRANCH })
+  });
+  if (!r.ok) { const e = await r.json(); throw new Error(e.message || 'Erreur upload'); }
+  return path; // e.g. "assets/images/1234567890.jpg"
+}
+
+async function handleImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+
+  // Show local preview immediately
+  const blobUrl = URL.createObjectURL(file);
+  setImagePreview(blobUrl);
+  $('imageUrl').value = '';
+
+  // Show uploading state
+  const placeholder = $('imagePlaceholder');
+  const uploadLabel = document.createElement('span');
+  uploadLabel.className = 'mono';
+  uploadLabel.style.cssText = 'color:var(--accent);font-size:11px;margin-top:6px';
+  uploadLabel.textContent = 'Upload en cours…';
+  placeholder.appendChild(uploadLabel);
+
+  try {
+    const path = await uploadImageToGitHub(file);
+    $('imageUrl').value = path;
+    toast('Image uploadée.', 'success');
+  } catch (err) {
+    toast('Erreur upload : ' + err.message, 'error');
+    setImagePreview('');
+  } finally {
+    uploadLabel.remove();
+    URL.revokeObjectURL(blobUrl);
+  }
+}
+
+$('imageFile').addEventListener('change', e => handleImageFile(e.target.files[0]));
 
 const dropArea = $('imageUploadArea');
 dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.style.borderColor = 'var(--accent)'; });
 dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = ''; });
 dropArea.addEventListener('drop', e => {
-  e.preventDefault(); dropArea.style.borderColor = '';
-  const file = e.dataTransfer.files[0];
-  if (!file || !file.type.startsWith('image/')) return;
-  if (file.size > 1024 * 1024) { toast('Image trop grande (max 1MB). Utilisez une URL.', 'error'); return; }
-  const reader = new FileReader();
-  reader.onload = ev => { $('imageUrl').value = ev.target.result; setImagePreview(ev.target.result); };
-  reader.readAsDataURL(file);
+  e.preventDefault();
+  dropArea.style.borderColor = '';
+  handleImageFile(e.dataTransfer.files[0]);
 });
 
 /* save article */
