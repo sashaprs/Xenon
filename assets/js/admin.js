@@ -175,22 +175,84 @@ function renderArticlesList() {
 $('newArticleBtn').addEventListener('click', () => openArticleForm(null));
 $('backToList').addEventListener('click', () => { setView('articles'); $('sidebar-item[data-view="articles"]'); document.querySelector('[data-view="articles"]').classList.add('active'); });
 
+/* ─── Article image repos state ────────────────────────────────── */
+let artMode = 'landscape';
+let artPosX = 50, artPosY = 20;
+let artDragging = false, artDragStartX, artDragStartY, artDragStartPosX, artDragStartPosY;
+let artStoredUrl = '';
+
+function setArtMode(mode) {
+  artMode = mode;
+  document.querySelectorAll('[data-artmode]').forEach(b => b.classList.toggle('active', b.dataset.artmode === mode));
+  const c = $('artReposContainer');
+  if (c) { c.classList.toggle('portrait', mode === 'portrait'); c.classList.toggle('landscape', mode === 'landscape'); }
+}
+
+function updateArtPos(x, y) {
+  artPosX = Math.max(0, Math.min(100, x));
+  artPosY = Math.max(0, Math.min(100, y));
+  const img = $('artReposImg');
+  if (img) img.style.objectPosition = `${artPosX}% ${artPosY}%`;
+  if ($('artPosDisplay')) $('artPosDisplay').textContent = `${Math.round(artPosX)} · ${Math.round(artPosY)}`;
+}
+
+function showArtRepos(src) {
+  $('artReposImg').src = src;
+  $('artReposImg').style.objectPosition = `${artPosX}% ${artPosY}%`;
+  $('artUploadField').style.display = 'none';
+  $('artReposField').style.display = 'block';
+}
+
+function showArtUpload() {
+  $('artUploadField').style.display = 'block';
+  $('artReposField').style.display = 'none';
+  artStoredUrl = '';
+  $('imageUrl').value = '';
+  $('imageFile').value = '';
+}
+
+document.querySelectorAll('[data-artmode]').forEach(btn => btn.addEventListener('click', () => setArtMode(btn.dataset.artmode)));
+$('artChangePhoto').addEventListener('click', showArtUpload);
+$('imageUrl').addEventListener('blur', e => { const v = e.target.value.trim(); if (v) { artStoredUrl = v; showArtRepos(v); } });
+
+const artReposEl = $('artReposContainer');
+artReposEl.addEventListener('mousedown', e => {
+  artDragging = true; artDragStartX = e.clientX; artDragStartY = e.clientY;
+  artDragStartPosX = artPosX; artDragStartPosY = artPosY; e.preventDefault();
+});
+document.addEventListener('mousemove', e => {
+  if (!artDragging) return;
+  const rect = artReposEl.getBoundingClientRect();
+  updateArtPos(artDragStartPosX - (e.clientX - artDragStartX) / rect.width * 100, artDragStartPosY - (e.clientY - artDragStartY) / rect.height * 100);
+});
+document.addEventListener('mouseup', () => { artDragging = false; });
+artReposEl.addEventListener('touchstart', e => {
+  artDragging = true; artDragStartX = e.touches[0].clientX; artDragStartY = e.touches[0].clientY;
+  artDragStartPosX = artPosX; artDragStartPosY = artPosY;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!artDragging) return;
+  const rect = artReposEl.getBoundingClientRect();
+  updateArtPos(artDragStartPosX - (e.touches[0].clientX - artDragStartX) / rect.width * 100, artDragStartPosY - (e.touches[0].clientY - artDragStartY) / rect.height * 100);
+  e.preventDefault();
+}, { passive: false });
+document.addEventListener('touchend', () => { artDragging = false; });
+
 function openArticleForm(id) {
   state.editingId = id;
   $('formTitle').textContent = id ? 'Modifier l\'article' : 'Nouvel article';
   $('deleteArticleBtn').style.display = id ? 'inline-flex' : 'none';
   setView('article-form');
 
-  // Reset
-  $('aTitle').value = '';
-  $('aSubtitle').value = '';
-  $('aExcerpt').value = '';
-  $('aSector').value = '';
-  $('aDate').value = '';
-  $('aContent').value = '';
+  // Reset fields
+  $('aTitle').value = ''; $('aSubtitle').value = ''; $('aExcerpt').value = '';
+  $('aSector').value = ''; $('aDate').value = ''; $('aContent').value = '';
   $('aFeatured').checked = false;
-  $('imageUrl').value = '';
-  setImagePreview('');
+  // Reset image state
+  artPosX = 50; artPosY = 20; artStoredUrl = '';
+  setArtMode('landscape');
+  showArtUpload();
+  updateArtPos(50, 20);
 
   if (id) {
     const a = state.articles.find(x => x.id === id);
@@ -202,28 +264,12 @@ function openArticleForm(id) {
     $('aDate').value = a.date;
     $('aContent').value = a.content;
     $('aFeatured').checked = a.featured;
-    if (a.image) { $('imageUrl').value = a.image; setImagePreview(a.image); }
+    if (a.imageMode) setArtMode(a.imageMode);
+    if (a.imagePosX !== undefined) artPosX = a.imagePosX;
+    if (a.imagePosY !== undefined) artPosY = a.imagePosY;
+    if (a.image) { artStoredUrl = a.image; showArtRepos(a.image); updateArtPos(artPosX, artPosY); }
   }
 }
-
-/* image preview */
-function setImagePreview(src) {
-  if (src) {
-    $('imagePreviewImg').src = src;
-    $('imagePreview').style.display = 'block';
-    $('imagePlaceholder').style.display = 'none';
-  } else {
-    $('imagePreview').style.display = 'none';
-    $('imagePlaceholder').style.display = 'flex';
-  }
-}
-
-$('imageUrl').addEventListener('input', e => setImagePreview(e.target.value));
-$('removeImage').addEventListener('click', () => {
-  $('imageUrl').value = '';
-  $('imageFile').value = '';
-  setImagePreview('');
-});
 
 async function uploadImageToGitHub(file) {
   if (!getToken()) throw new Error('Token GitHub manquant. Configurez-le dans Paramètres.');
@@ -251,21 +297,18 @@ async function uploadImageToGitHub(file) {
 
 async function handleImageFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
-
   const blobUrl = URL.createObjectURL(file);
-  setImagePreview(blobUrl);
-  $('imageUrl').value = '';
+  artStoredUrl = '';
+  showArtRepos(blobUrl);
   toast('Upload en cours…', 'info');
-
   try {
     const path = await uploadImageToGitHub(file);
-    $('imageUrl').value = path;
+    artStoredUrl = path;
     toast('Image uploadée.', 'success');
-    // Keep blob preview alive (GC'd on page navigation) — don't revoke here
   } catch (err) {
     URL.revokeObjectURL(blobUrl);
     toast('Erreur upload : ' + err.message, 'error');
-    setImagePreview('');
+    showArtUpload();
   }
 }
 
@@ -274,11 +317,7 @@ $('imageFile').addEventListener('change', e => handleImageFile(e.target.files[0]
 const dropArea = $('imageUploadArea');
 dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.style.borderColor = 'var(--accent)'; });
 dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = ''; });
-dropArea.addEventListener('drop', e => {
-  e.preventDefault();
-  dropArea.style.borderColor = '';
-  handleImageFile(e.dataTransfer.files[0]);
-});
+dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.style.borderColor = ''; handleImageFile(e.dataTransfer.files[0]); });
 
 /* save article */
 $('saveArticleBtn').addEventListener('click', async () => {
@@ -294,7 +333,11 @@ $('saveArticleBtn').addEventListener('click', async () => {
     title, subtitle: $('aSubtitle').value.trim(),
     excerpt, sector,
     date: $('aDate').value.trim() || new Date().toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
-    image: $('imageUrl').value.trim(), content,
+    image: artStoredUrl || $('imageUrl').value.trim(),
+    imageMode: artMode,
+    imagePosX: Math.round(artPosX),
+    imagePosY: Math.round(artPosY),
+    content,
   };
 
   if (state.editingId) {

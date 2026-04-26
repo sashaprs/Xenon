@@ -20,6 +20,8 @@
   object-fit: cover;
   opacity: 0.22;
 }
+.article-hero--portrait { min-height: 600px; }
+.article-hero--portrait .article-hero-bg img { opacity: 0.28; }
 .article-hero-overlay {
   position: absolute;
   inset: 0;

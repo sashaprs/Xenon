@@ -46,9 +46,11 @@ function renderArticles(articles) {
   articles.forEach(a => {
     const card = document.createElement('article');
     card.className = 'article-card' + (a.featured ? ' article-featured' : '');
+    const posX = a.imagePosX !== undefined ? a.imagePosX : 50;
+    const posY = a.imagePosY !== undefined ? a.imagePosY : 50;
     card.innerHTML = `
-      <div class="article-image${a.image ? '' : ' no-img'}">
-        ${a.image ? `<img src="${a.image}" alt="${a.title}" />` : ''}
+      <div class="article-image${a.image ? '' : ' no-img'}${a.imageMode === 'portrait' ? ' img-portrait' : ''}">
+        ${a.image ? `<img src="${a.image}" alt="${a.title}" style="object-position:${posX}% ${posY}%" />` : ''}
         <div class="article-image-overlay"></div>
       </div>
       <div class="article-content">

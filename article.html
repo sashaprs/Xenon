@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=5" />
-  <link rel="stylesheet" href="assets/css/article.css?v=5" />
+  <link rel="stylesheet" href="assets/css/style.css?v=6" />
+  <link rel="stylesheet" href="assets/css/article.css?v=6" />
 </head>
 <body>
 
@@ -81,10 +81,12 @@
         document.title = `${article.title} — Xenon`;
         const related = articles.filter(a => a.id !== id).slice(0, 2);
 
+        const posX = article.imagePosX !== undefined ? article.imagePosX : 50;
+        const posY = article.imagePosY !== undefined ? article.imagePosY : 20;
         page.innerHTML = `
-          <header class="article-hero">
+          <header class="article-hero${article.imageMode === 'portrait' ? ' article-hero--portrait' : ''}">
             <div class="article-hero-bg">
-              ${article.image ? `<img src="${article.image}" alt="" />` : ''}
+              ${article.image ? `<img src="${article.image}" alt="" style="object-position:${posX}% ${posY}%" />` : ''}
               <div class="article-hero-overlay"></div>
             </div>
             <div class="container">

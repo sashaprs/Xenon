@@ -110,21 +110,49 @@
               </div>
             </div>
             <div class="field">
-              <label class="field-label mono">Image</label>
-              <div class="image-upload-area" id="imageUploadArea">
-                <div class="image-preview" id="imagePreview" style="display:none">
-                  <img id="imagePreviewImg" src="" alt="" />
-                  <button type="button" class="image-remove" id="removeImage">✕</button>
-                </div>
-                <div class="image-placeholder" id="imagePlaceholder">
-                  <span class="mono">Glisser une image ou</span>
-                  <label class="btn-ghost small" for="imageFile">Choisir un fichier</label>
-                  <input type="file" id="imageFile" accept="image/*" style="display:none" />
-                  <div class="field-or mono">— ou —</div>
-                  <input type="url" id="imageUrl" class="field-input" placeholder="https://… URL de l'image" />
+              <label class="field-label mono">Format image</label>
+              <div class="mode-selector">
+                <button type="button" class="mode-btn active" data-artmode="landscape">
+                  <div class="mode-icon-box landscape"></div>
+                  Paysage
+                </button>
+                <button type="button" class="mode-btn" data-artmode="portrait">
+                  <div class="mode-icon-box portrait"></div>
+                  Portrait
+                </button>
+              </div>
+            </div>
+
+            <div id="artUploadField">
+              <div class="field">
+                <label class="field-label mono">Image</label>
+                <div class="image-upload-area" id="imageUploadArea">
+                  <div class="image-placeholder" id="imagePlaceholder">
+                    <span class="mono">Glisser une image ou</span>
+                    <label class="btn-ghost small" for="imageFile">Choisir un fichier</label>
+                    <input type="file" id="imageFile" accept="image/*" style="display:none" />
+                    <div class="field-or mono">— ou —</div>
+                    <input type="url" id="imageUrl" class="field-input" placeholder="https://… URL de l'image" />
+                  </div>
                 </div>
               </div>
             </div>
+
+            <div id="artReposField" style="display:none">
+              <div class="field">
+                <label class="field-label mono">Recadrer / Repositionner</label>
+                <div class="repos-container landscape" id="artReposContainer">
+                  <img id="artReposImg" src="" alt="" draggable="false" />
+                  <div class="repos-grid"></div>
+                  <div class="repos-hint mono">↕ ↔ glisser pour recadrer</div>
+                </div>
+                <div class="repos-controls">
+                  <button class="btn-ghost small" id="artChangePhoto">↑ Changer l'image</button>
+                  <span class="repos-pos" id="artPosDisplay">50 · 50</span>
+                </div>
+              </div>
+            </div>
+
             <div class="field">
               <label class="checkbox-label">
                 <input type="checkbox" id="aFeatured" />
