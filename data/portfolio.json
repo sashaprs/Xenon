@@ -430,7 +430,7 @@
     },
     {
       "name": "2CRSI",
-      "ticker": "AL2SI.PA",
+      "ticker": "AL2SI",
       "sector": "Tech",
       "weight": "90%",
       "entryPrice": "23",
