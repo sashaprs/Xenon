@@ -250,29 +250,20 @@ async function uploadImageToGitHub(file) {
 async function handleImageFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
 
-  // Show local preview immediately
   const blobUrl = URL.createObjectURL(file);
   setImagePreview(blobUrl);
   $('imageUrl').value = '';
-
-  // Show uploading state
-  const placeholder = $('imagePlaceholder');
-  const uploadLabel = document.createElement('span');
-  uploadLabel.className = 'mono';
-  uploadLabel.style.cssText = 'color:var(--accent);font-size:11px;margin-top:6px';
-  uploadLabel.textContent = 'Upload en cours…';
-  placeholder.appendChild(uploadLabel);
+  toast('Upload en cours…', 'info');
 
   try {
     const path = await uploadImageToGitHub(file);
     $('imageUrl').value = path;
     toast('Image uploadée.', 'success');
+    // Keep blob preview alive (GC'd on page navigation) — don't revoke here
   } catch (err) {
+    URL.revokeObjectURL(blobUrl);
     toast('Erreur upload : ' + err.message, 'error');
     setImagePreview('');
-  } finally {
-    uploadLabel.remove();
-    URL.revokeObjectURL(blobUrl);
   }
 }
 
