@@ -15,13 +15,16 @@
   },
   {
     "id": 3,
-    "featured": false,
+    "featured": true,
     "title": "Fragmentation des chaînes d'approvisionnement : opportunités pour les marchés frontières",
     "subtitle": "Le nearshoring et le friend-shoring reconfigurent les flux commerciaux mondiaux.",
     "excerpt": "Le nearshoring et le friend-shoring reconfigurent les flux commerciaux. Quels pays émergents en bénéficient le plus ?",
     "sector": "Géopolitique",
     "date": "Fév 2025",
     "image": "assets/images/1777169211034.png",
+    "imageMode": "portrait",
+    "imagePosX": 40,
+    "imagePosY": 72,
     "content": "La démondialisation n'est pas un mythe — c'est un réalignement. Les chaînes d'approvisionnement se fragmentent non pas pour disparaître, mais pour se reconfigurer autour de blocs géopolitiques.\n\n## Le grand réalignement\n\nDepuis 2018 et les premières guerres commerciales sino-américaines, les multinationales ont entamé une révision profonde de leurs stratégies de sourcing. La pandémie de 2020 a accéléré cette prise de conscience : la concentration sur un seul fournisseur ou une seule géographie est un risque systémique inacceptable.\n\nAujourd'hui, le \"China+1\" est devenu le \"China+2\" ou \"China+3\" dans de nombreux secteurs.\n\n## Les grands gagnants géographiques\n\nLe Mexique est le bénéficiaire le plus évident du nearshoring américain. Les IDE dans le pays ont explosé, tirés par l'automobile, l'électronique et la fabrication de composants. La frontière avec le Texas et la Californie est devenue un corridor industriel majeur.\n\nL'Inde bénéficie du départ de certaines productions chinoises dans le textile, l'électronique d'entrée de gamme et la pharmacie. Le gouvernement Modi a mis en place des PLI (Production Linked Incentives) pour accélérer l'industrialisation.\n\nLe Vietnam et l'Indonésie captent les flux dans l'électronique grand public et l'habillement. Samsung a déjà transféré une part significative de sa production de smartphones au Vietnam.\n\n## Implications pour les investisseurs\n\nLes marchés frontières les mieux positionnés partagent des caractéristiques communes : stabilité politique relative, infrastructure logistique en développement rapide, démographie favorable et coûts salariaux compétitifs.\n\nLes ETF pays (Vietnam, Inde, Mexique) offrent une exposition simple. Mais les opportunités les plus asymétriques sont dans les opérateurs de zones industrielles et les foncières logistiques locales."
   }
 ]
