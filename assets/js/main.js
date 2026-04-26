@@ -247,17 +247,33 @@ function initPerformanceCharts(p) {
   }
 
   const ctxM = document.getElementById('chartMonthly');
-  if (ctxM) {
+  if (ctxM && p.monthlyReturns?.labels?.length) {
+    const vals = p.monthlyReturns.values;
     new Chart(ctxM, {
-      type: 'bar',
+      type: 'line',
       data: {
         labels: p.monthlyReturns.labels,
-        datasets: [{ label: 'Rendement %', data: p.monthlyReturns.values, backgroundColor: p.monthlyReturns.values.map(v => v >= 0 ? 'rgba(74,222,128,0.7)' : 'rgba(248,113,113,0.7)'), borderColor: p.monthlyReturns.values.map(v => v >= 0 ? '#4ade80' : '#f87171'), borderWidth: 1, borderRadius: 2 }],
+        datasets: [{
+          label: 'Rendement %',
+          data: vals,
+          borderColor: '#c8ff40',
+          backgroundColor: 'rgba(200,255,64,0.06)',
+          borderWidth: 1.5,
+          fill: true,
+          tension: 0.35,
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: vals.map(v => v >= 0 ? '#4ade80' : '#f87171'),
+          pointBorderColor: 'transparent',
+        }],
       },
       options: {
         responsive: true, maintainAspectRatio: false,
         plugins: { legend: { display: false }, tooltip: { ...TOOLTIP, callbacks: { label: ctx => ` ${ctx.parsed.y > 0 ? '+' : ''}${ctx.parsed.y.toFixed(1)}%` } } },
-        scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => `${v}%` } } },
+        scales: {
+          x: { grid: { display: false } },
+          y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => `${v}%` } },
+        },
       },
     });
   }

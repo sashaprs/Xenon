@@ -186,6 +186,7 @@
         <div class="portfolio-tabs">
           <button class="ptab active" data-ptab="kpis">KPIs</button>
           <button class="ptab" data-ptab="holdings">Holdings</button>
+          <button class="ptab" data-ptab="rendements">Rendements</button>
           <button class="ptab" data-ptab="allocation">Allocation</button>
         </div>
 
@@ -225,6 +226,26 @@
                 </tr>
               </thead>
               <tbody id="holdingsAdminBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Rendements mensuels -->
+        <div class="ptab-panel" id="ptab-rendements">
+          <div class="holdings-admin-toolbar">
+            <button class="btn-ghost" id="addReturnBtn">+ Ajouter un mois</button>
+          </div>
+          <p class="holdings-hint mono">Entrez les rendements mensuels. Ils seront affichés sur le graphique en ligne du site.</p>
+          <div class="table-wrapper">
+            <table class="admin-table" id="returnsAdminTable">
+              <thead>
+                <tr>
+                  <th>Mois</th>
+                  <th class="mono">Rendement %</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="returnsAdminBody"></tbody>
             </table>
           </div>
         </div>
@@ -433,6 +454,6 @@
     </main>
   </div>
 
-  <script src="assets/js/admin.js?v=12"></script>
+  <script src="assets/js/admin.js?v=13"></script>
 </body>
 </html>

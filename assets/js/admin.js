@@ -384,6 +384,7 @@ document.querySelectorAll('.ptab').forEach(tab => {
     $('ptab-' + tab.dataset.ptab)?.classList.add('active');
     if (tab.dataset.ptab === 'allocation') renderComputedAllocations();
     if (tab.dataset.ptab === 'holdings' && !window._holdingsPricesLoaded) autoRefreshPrices();
+    if (tab.dataset.ptab === 'rendements') renderRendementsAdmin();
   });
 });
 
@@ -403,6 +404,7 @@ function loadPortfolioForm() {
   $('kAlpha').value = p.kpis.alpha || '';
   $('kAlphaPos').checked = p.kpis.alphaPositive !== false;
   renderHoldingsAdmin(p.holdings || []);
+  renderRendementsAdmin();
   /* auto-fetch prices — run in background, don't block UI */
   autoRefreshPrices();
 }
@@ -724,6 +726,10 @@ $('savePortfolioBtn').addEventListener('click', async () => {
   };
   p.holdings = collectHoldings();
 
+  /* collect monthly returns */
+  const rendRows = collectRendements();
+  p.monthlyReturns = { labels: rendRows.map(r => r.label), values: rendRows.map(r => r.value) };
+
   /* compute and store portfolio totals */
   let totalCurrent = 0, totalEntry = 0;
   p.holdings.forEach(h => {
@@ -759,6 +765,52 @@ $('savePortfolioBtn').addEventListener('click', async () => {
     $('savePortfolioBtn').textContent = 'Sauvegarder & publier';
     $('savePortfolioBtn').disabled = false;
   }
+});
+
+/* ─── Rendements mensuels ──────────────────────────────────────── */
+function renderRendementsAdmin() {
+  const mr = state.portfolio.monthlyReturns || { labels: [], values: [] };
+  const tbody = $('returnsAdminBody');
+  if (!tbody) return;
+
+  const rows = mr.labels.map((label, i) => ({ label, value: mr.values[i] ?? 0 }));
+
+  tbody.innerHTML = rows.map((r, i) => `
+    <tr data-ri="${i}">
+      <td><input class="r-month field-input-sm" value="${r.label}" placeholder="ex: Jan 2025" /></td>
+      <td><input class="r-value field-input-sm" type="number" step="0.1" value="${r.value}" placeholder="0.0" style="width:80px" /></td>
+      <td><button class="delete-row" data-ri="${i}">✕</button></td>
+    </tr>`).join('');
+
+  tbody.querySelectorAll('.delete-row').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const rows = collectRendements();
+      rows.splice(parseInt(btn.dataset.ri), 1);
+      state.portfolio.monthlyReturns = { labels: rows.map(r => r.label), values: rows.map(r => r.value) };
+      renderRendementsAdmin();
+    });
+  });
+}
+
+function collectRendements() {
+  return Array.from($('returnsAdminBody').querySelectorAll('tr')).map(tr => ({
+    label: tr.querySelector('.r-month').value.trim(),
+    value: parseFloat(tr.querySelector('.r-value').value) || 0,
+  }));
+}
+
+$('addReturnBtn').addEventListener('click', () => {
+  const rows = collectRendements();
+  const mr = state.portfolio.monthlyReturns || { labels: [], values: [] };
+  mr.labels = rows.map(r => r.label);
+  mr.values = rows.map(r => r.value);
+  mr.labels.push('');
+  mr.values.push(0);
+  state.portfolio.monthlyReturns = mr;
+  renderRendementsAdmin();
+  /* focus last month input */
+  const lastRow = $('returnsAdminBody').lastElementChild;
+  lastRow?.querySelector('.r-month')?.focus();
 });
 
 /* ─── Reporting admin ──────────────────────────────────────────── */
