@@ -35,7 +35,7 @@ Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
 Chart.defaults.font.family = "'JetBrains Mono', monospace";
 Chart.defaults.font.size = 10;
 
-const PALETTE = ['#c8ff40','#4ade80','#60a5fa','rgba(240,240,240,0.2)','rgba(240,240,240,0.1)','#f59e0b'];
+const PALETTE = ['#c8ff40','#4ade80','#60a5fa','rgba(240,240,240,0.2)','rgba(240,240,240,0.1)','#f59e0b','#f87171','#a78bfa','#fb923c'];
 const TOOLTIP = { backgroundColor: '#111', borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1, padding: 12 };
 
 /* ─── Live price fetch ─────────────────────────────────────────── */
@@ -111,11 +111,11 @@ function renderHoldings(holdings) {
     <tr>
       <td><span class="asset-name">${h.name}</span><span class="asset-ticker mono">${h.ticker}</span></td>
       <td><span class="sector-badge">${h.sector}</span></td>
-      <td class="mono" id="live-weight-${i}">${h.weight}</td>
+      <td class="mono" id="live-weight-${i}">${h.weight || '—'}</td>
       <td class="mono">${h.entryPrice}</td>
-      <td class="mono" id="live-price-${i}">${h.currentPrice}</td>
-      <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnl-${i}">${h.pnl}</td>
-      <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnlpct-${i}">${h.pnlPct}</td>
+      <td class="mono" id="live-price-${i}">${h.currentPrice || '—'}</td>
+      <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnl-${i}">${h.pnl || '—'}</td>
+      <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnlpct-${i}">${h.pnlPct || '—'}</td>
     </tr>`).join('');
 
   /* show portfolio total bar if data available */
@@ -157,6 +157,52 @@ function renderHoldings(holdings) {
       if (pnlPctCell) { pnlPctCell.textContent = pctStr; pnlPctCell.className = `mono ${positive ? 'positive' : 'negative'}`; }
     });
   });
+
+  /* top performers table */
+  renderTopPerformers(holdings);
+}
+
+function renderTopPerformers(holdings) {
+  const el = document.getElementById('topPerformersTable');
+  if (!el) return;
+  const withPnl = holdings
+    .filter(h => h.pnlPct && h.pnlPct !== '—' && h.pnlPct !== '')
+    .map(h => ({
+      name: h.name,
+      ticker: h.ticker,
+      pnlPct: h.pnlPct,
+      pnlAbs: h.pnl,
+      positive: h.positive,
+      pnlNum: parseFloat(h.pnlPct.replace(/[^0-9.\-]/g, '')) * (h.positive ? 1 : -1),
+    }))
+    .sort((a, b) => b.pnlNum - a.pnlNum);
+
+  if (!withPnl.length) { el.innerHTML = ''; return; }
+
+  const top = withPnl.slice(0, 3);
+  const bot = withPnl.slice(-3).reverse();
+
+  el.innerHTML = `
+    <div class="performers-cols">
+      <div class="performers-col">
+        <div class="performers-col-title mono positive">▲ Top performers</div>
+        ${top.map(h => `
+          <div class="performer-row">
+            <span class="performer-name">${h.name}</span>
+            <span class="performer-ticker mono">${h.ticker}</span>
+            <span class="performer-pct mono positive">${h.pnlPct}</span>
+          </div>`).join('')}
+      </div>
+      <div class="performers-col">
+        <div class="performers-col-title mono negative">▼ Moins performants</div>
+        ${bot.map(h => `
+          <div class="performer-row">
+            <span class="performer-name">${h.name}</span>
+            <span class="performer-ticker mono">${h.ticker}</span>
+            <span class="performer-pct mono ${h.positive ? 'positive' : 'negative'}">${h.pnlPct}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
 }
 
 /* ─── Performance charts ───────────────────────────────────────── */
@@ -184,7 +230,6 @@ function initPerformanceCharts(p) {
       },
     });
 
-    /* period toggle */
     document.querySelectorAll('.period-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
@@ -218,9 +263,51 @@ function initPerformanceCharts(p) {
   }
 }
 
+/* ─── Compute allocations from holdings ────────────────────────── */
+function computeAllocations(holdings) {
+  let total = 0;
+  const bySector = {}, byCountry = {}, byMarketCap = {};
+
+  holdings.forEach(h => {
+    const qty   = parseFloat(h.quantity) || 0;
+    const price = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, '')) || 0;
+    if (qty <= 0 || price <= 0) return;
+    const val = qty * price;
+    total += val;
+
+    const sector = h.sector || 'Autre';
+    bySector[sector] = (bySector[sector] || 0) + val;
+
+    const country = h.country || 'Autre';
+    byCountry[country] = (byCountry[country] || 0) + val;
+
+    const cap = h.marketCapCategory || 'Autre';
+    byMarketCap[cap] = (byMarketCap[cap] || 0) + val;
+  });
+
+  if (total <= 0) return null;
+
+  const toArr = obj => Object.entries(obj)
+    .map(([label, v]) => ({ label, value: Math.round(v / total * 100) }))
+    .sort((a, b) => b.value - a.value);
+
+  return {
+    byAsset:    toArr(bySector),
+    byGeo:      toArr(byCountry),
+    byMarketCap: toArr(byMarketCap),
+  };
+}
+
 /* ─── Allocation charts (lazy) ─────────────────────────────────── */
 function initAllocationCharts(p) {
   window._allocDone = true;
+
+  /* prefer computed from live holdings, fall back to stored */
+  const computed = computeAllocations(p.holdings || []);
+  const byAsset    = computed?.byAsset    || p.allocationByAsset || [];
+  const byGeo      = computed?.byGeo      || p.allocationByGeo   || [];
+  const byMarketCap = computed?.byMarketCap || p.marketCapBreakdown || [];
+
   const makeDoughnut = (id, labels, values) => {
     const ctx = document.getElementById(id);
     if (!ctx) return;
@@ -233,24 +320,68 @@ function initAllocationCharts(p) {
       },
     });
   };
-  makeDoughnut('chartAllocation', p.allocationByAsset.map(a => a.label), p.allocationByAsset.map(a => a.value));
-  makeDoughnut('chartGeo', p.allocationByGeo.map(a => a.label), p.allocationByGeo.map(a => a.value));
 
-  const ctxH = document.getElementById('chartAllocationHistory');
-  if (ctxH) {
-    new Chart(ctxH, {
-      type: 'bar',
-      data: {
-        labels: p.allocationHistory.labels,
-        datasets: p.allocationHistory.datasets.map((d, i) => ({ label: d.label, data: d.data, backgroundColor: PALETTE[i], borderRadius: 2 })),
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'top', align: 'end', labels: { boxWidth: 10, padding: 14, usePointStyle: true } }, tooltip: TOOLTIP },
-        scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => `${v}%` } } },
-      },
-    });
+  makeDoughnut('chartAllocation', byAsset.map(a => a.label), byAsset.map(a => a.value));
+  makeDoughnut('chartGeo', byGeo.map(a => a.label), byGeo.map(a => a.value));
+  makeDoughnut('chartMarketCap', byMarketCap.map(a => a.label), byMarketCap.map(a => a.value));
+
+  /* key ratios */
+  renderKeyRatios(p.holdings || []);
+}
+
+function renderKeyRatios(holdings) {
+  const el = document.getElementById('keyRatiosTable');
+  if (!el) return;
+
+  let totalVal = 0, wPE = 0, wDY = 0, peCnt = 0, dyCnt = 0;
+  holdings.forEach(h => {
+    const qty   = parseFloat(h.quantity) || 0;
+    const price = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, '')) || 0;
+    if (qty <= 0 || price <= 0) return;
+    const val = qty * price;
+    totalVal += val;
+    if (h.pe) { wPE += h.pe * val; peCnt += val; }
+    if (h.dividendYield) { wDY += h.dividendYield * val; dyCnt += val; }
+  });
+
+  const avgPE = peCnt > 0 ? (wPE / peCnt).toFixed(1) : '—';
+  const avgDY = dyCnt > 0 ? (wDY / dyCnt).toFixed(2) + '%' : '—';
+
+  el.innerHTML = `
+    <div class="key-ratio-row">
+      <span class="kr-label mono">P/E pondéré</span>
+      <span class="kr-value">${avgPE}</span>
+    </div>
+    <div class="key-ratio-row">
+      <span class="kr-label mono">Div. yield moy.</span>
+      <span class="kr-value">${avgDY}</span>
+    </div>
+    <div class="key-ratio-row">
+      <span class="kr-label mono">Nb positions</span>
+      <span class="kr-value">${holdings.filter(h => parseFloat(h.quantity) > 0).length}</span>
+    </div>`;
+}
+
+/* ─── Render Reporting ─────────────────────────────────────────── */
+function renderReporting(reports) {
+  const grid = document.getElementById('reportsGrid');
+  if (!grid) return;
+  if (!reports || !reports.length) {
+    grid.innerHTML = '<p class="mono" style="color:var(--muted);padding:20px 0">Aucun rapport disponible.</p>';
+    return;
   }
+  const sorted = [...reports].sort((a, b) => (b.id || 0) - (a.id || 0));
+  grid.innerHTML = sorted.map(r => `
+    <div class="report-card">
+      <div class="report-card-header">
+        <span class="report-period mono">${r.period || ''}</span>
+        ${r.perf ? `<span class="report-perf mono ${r.perfPositive ? 'positive' : 'negative'}">${r.perf}</span>` : ''}
+      </div>
+      <h3 class="report-title">${r.title || ''}</h3>
+      ${r.summary ? `<p class="report-summary mono">${r.summary}</p>` : ''}
+      ${r.commentary ? `<p class="report-commentary">${r.commentary}</p>` : ''}
+      ${r.highlights?.length ? `<ul class="report-highlights">${r.highlights.map(h => `<li>${h}</li>`).join('')}</ul>` : ''}
+    </div>`).join('');
 }
 
 /* ─── Render About ─────────────────────────────────────────────── */
@@ -290,6 +421,7 @@ async function init() {
     renderKPIs(portfolio.kpis);
     renderHoldings(portfolio.holdings);
     initPerformanceCharts(portfolio);
+    renderReporting(portfolio.reports || []);
     renderAbout(about);
     document.querySelectorAll('.section-header, .chart-card').forEach(observe);
   } catch (e) {

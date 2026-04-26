@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=7" />
+  <link rel="stylesheet" href="assets/css/style.css?v=8" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -81,6 +81,7 @@
         <button class="tab active" data-tab="performance">Performance</button>
         <button class="tab" data-tab="allocation">Allocation</button>
         <button class="tab" data-tab="holdings">Holdings</button>
+        <button class="tab" data-tab="reporting">Reporting</button>
       </div>
 
       <!-- Performance -->
@@ -134,9 +135,13 @@
           </div>
         </div>
         <div class="chart-row">
-          <div class="chart-card chart-wide">
-            <div class="chart-header"><span class="chart-title mono">Historique d'allocation (6 mois)</span></div>
-            <div class="chart-wrap" style="height:170px"><canvas id="chartAllocationHistory"></canvas></div>
+          <div class="chart-card">
+            <div class="chart-header"><span class="chart-title mono">Capitalisation boursière</span></div>
+            <div class="chart-wrap" style="height:220px"><canvas id="chartMarketCap"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header"><span class="chart-title mono">Ratios clés</span></div>
+            <div id="keyRatiosTable" class="key-ratios-table"></div>
           </div>
         </div>
       </div>
@@ -158,6 +163,19 @@
             </thead>
             <tbody id="holdingsBody"></tbody>
           </table>
+        </div>
+        <div class="chart-row" style="margin-top:24px">
+          <div class="chart-card chart-wide">
+            <div class="chart-header"><span class="chart-title mono">Top performers</span></div>
+            <div id="topPerformersTable" class="performers-table"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reporting -->
+      <div class="tab-panel" id="tab-reporting">
+        <div id="reportsGrid" class="reports-grid">
+          <p class="mono" style="color:var(--muted);padding:20px 0">Aucun rapport disponible.</p>
         </div>
       </div>
 
@@ -206,6 +224,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=7"></script>
+  <script src="assets/js/main.js?v=8"></script>
 </body>
 </html>

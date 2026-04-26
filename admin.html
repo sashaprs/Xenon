@@ -44,6 +44,9 @@
         <button class="sidebar-item" data-view="about">
           <span class="sidebar-icon">◈</span> À propos
         </button>
+        <button class="sidebar-item" data-view="reporting">
+          <span class="sidebar-icon">◈</span> Reporting
+        </button>
         <button class="sidebar-item" data-view="settings">
           <span class="sidebar-icon">◈</span> Paramètres
         </button>
@@ -228,17 +231,75 @@
 
         <!-- Allocation -->
         <div class="ptab-panel" id="ptab-allocation">
-          <div class="alloc-section">
-            <h3 class="alloc-title mono">Par classe d'actifs</h3>
-            <div id="allocAsset" class="alloc-list"></div>
-            <button class="btn-ghost small" id="addAllocAsset">+ Ajouter</button>
-          </div>
-          <div class="alloc-section">
-            <h3 class="alloc-title mono">Exposition géographique</h3>
-            <div id="allocGeo" class="alloc-list"></div>
-            <button class="btn-ghost small" id="addAllocGeo">+ Ajouter</button>
+          <p class="mono" style="color:var(--muted);font-size:11px;margin-bottom:20px">Les allocations sont calculées automatiquement depuis les données Holdings. Actualisez les prix puis sauvegardez pour mettre à jour.</p>
+          <div class="alloc-computed-grid">
+            <div class="alloc-section">
+              <h3 class="alloc-title mono">Par secteur</h3>
+              <div id="allocComputedAsset" class="alloc-computed-list"></div>
+            </div>
+            <div class="alloc-section">
+              <h3 class="alloc-title mono">Exposition géographique</h3>
+              <div id="allocComputedGeo" class="alloc-computed-list"></div>
+            </div>
+            <div class="alloc-section">
+              <h3 class="alloc-title mono">Capitalisation</h3>
+              <div id="allocComputedCap" class="alloc-computed-list"></div>
+            </div>
           </div>
         </div>
+      </div>
+
+      <!-- ── Reporting view ── -->
+      <div class="view" id="view-reporting">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Reporting</h1>
+            <p class="view-sub mono">Rapports trimestriels publiés sur le site</p>
+          </div>
+          <button class="btn-primary" id="addReportBtn">+ Nouveau rapport</button>
+        </div>
+
+        <!-- Report form (hidden by default) -->
+        <div class="report-form-wrap" id="reportFormWrap" style="display:none">
+          <div class="report-form-card">
+            <h3 class="report-form-title mono" id="reportFormTitle">Nouveau rapport</h3>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label mono">Période *</label>
+                <input type="text" id="rPeriod" class="field-input" placeholder="ex: Q1 2025" />
+              </div>
+              <div class="field">
+                <label class="field-label mono">Performance</label>
+                <input type="text" id="rPerf" class="field-input" placeholder="+5.2%" />
+              </div>
+              <div class="field">
+                <label class="checkbox-label small"><input type="checkbox" id="rPerfPos" checked /><span>Positif</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label mono">Titre du rapport *</label>
+              <input type="text" id="rTitle" class="field-input" placeholder="ex: Solide résistance en période de turbulences" />
+            </div>
+            <div class="field">
+              <label class="field-label mono">Résumé de performance</label>
+              <input type="text" id="rSummary" class="field-input" placeholder="ex: Portefeuille +5.2% vs S&P500 +3.1%" />
+            </div>
+            <div class="field">
+              <label class="field-label mono">Commentaire</label>
+              <textarea id="rCommentary" class="field-input field-textarea" rows="4" placeholder="Analyse du trimestre, faits marquants, perspectives…"></textarea>
+            </div>
+            <div class="field">
+              <label class="field-label mono">Points clés (un par ligne)</label>
+              <textarea id="rHighlights" class="field-input field-textarea" rows="3" placeholder="NVDA +28% sur le trimestre&#10;Réduction exposition obligations&#10;Nouveau point d'entrée ASML"></textarea>
+            </div>
+            <div class="form-actions" style="margin-top:16px">
+              <button class="btn-ghost" id="cancelReportBtn">Annuler</button>
+              <button class="btn-primary" id="saveReportBtn">Sauvegarder &amp; publier</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="reportsList" class="reports-admin-list"></div>
       </div>
 
       <!-- ── À propos view ── -->
@@ -356,6 +417,6 @@
     </main>
   </div>
 
-  <script src="assets/js/admin.js?v=8"></script>
+  <script src="assets/js/admin.js?v=9"></script>
 </body>
 </html>

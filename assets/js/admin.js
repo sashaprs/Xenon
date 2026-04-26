@@ -4,7 +4,7 @@ const BRANCH = 'main';
 const DEFAULT_PASS_HASH = '7f3b2e1a9c4d6f8e0b2a5c7d9e1f3b5a7c9d0e2f4a6b8c0d2e4f6a8b0c2d4e6'; // xenon2024
 
 /* ─── State ────────────────────────────────────────────────────── */
-let state = { articles: [], portfolio: {}, editingId: null };
+let state = { articles: [], portfolio: {}, editingId: null, editingReportId: null };
 
 /* ─── Utils ────────────────────────────────────────────────────── */
 async function sha256(str) {
@@ -65,7 +65,6 @@ async function loadRemoteData() {
     state.articles = b64decode(af.content);
     state.portfolio = b64decode(pf.content);
   } catch {
-    /* fallback to local fetch */
     const [a, p] = await Promise.all([fetch('data/articles.json').then(r=>r.json()), fetch('data/portfolio.json').then(r=>r.json())]);
     state.articles = a;
     state.portfolio = p;
@@ -122,6 +121,7 @@ async function showApp() {
   loadPortfolioForm();
   loadAboutForm();
   loadSettings();
+  renderReportingAdmin();
 }
 
 /* ─── Sidebar navigation ───────────────────────────────────────── */
@@ -173,7 +173,7 @@ function renderArticlesList() {
 }
 
 $('newArticleBtn').addEventListener('click', () => openArticleForm(null));
-$('backToList').addEventListener('click', () => { setView('articles'); $('sidebar-item[data-view="articles"]'); document.querySelector('[data-view="articles"]').classList.add('active'); });
+$('backToList').addEventListener('click', () => { setView('articles'); document.querySelector('[data-view="articles"]').classList.add('active'); });
 
 /* ─── Article image repos state ────────────────────────────────── */
 let artMode = 'landscape';
@@ -244,11 +244,9 @@ function openArticleForm(id) {
   $('deleteArticleBtn').style.display = id ? 'inline-flex' : 'none';
   setView('article-form');
 
-  // Reset fields
   $('aTitle').value = ''; $('aSubtitle').value = ''; $('aExcerpt').value = '';
   $('aSector').value = ''; $('aDate').value = ''; $('aContent').value = '';
   $('aFeatured').checked = false;
-  // Reset image state
   artPosX = 50; artPosY = 20; artStoredUrl = '';
   setArtMode('landscape');
   showArtUpload();
@@ -277,7 +275,6 @@ async function uploadImageToGitHub(file) {
   const filename = `${Date.now()}.${ext}`;
   const path = `assets/images/${filename}`;
 
-  // Convert to base64
   const arrayBuffer = await file.arrayBuffer();
   const bytes = new Uint8Array(arrayBuffer);
   let binary = '';
@@ -292,7 +289,7 @@ async function uploadImageToGitHub(file) {
     body: JSON.stringify({ message: `Upload image: ${filename}`, content: base64, branch: BRANCH })
   });
   if (!r.ok) { const e = await r.json(); throw new Error(e.message || 'Erreur upload'); }
-  return path; // e.g. "assets/images/1234567890.jpg"
+  return path;
 }
 
 async function handleImageFile(file) {
@@ -385,6 +382,7 @@ document.querySelectorAll('.ptab').forEach(tab => {
     document.querySelectorAll('.ptab-panel').forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
     $('ptab-' + tab.dataset.ptab)?.classList.add('active');
+    if (tab.dataset.ptab === 'allocation') renderComputedAllocations();
   });
 });
 
@@ -404,8 +402,6 @@ function loadPortfolioForm() {
   $('kAlpha').value = p.kpis.alpha || '';
   $('kAlphaPos').checked = p.kpis.alphaPositive !== false;
   renderHoldingsAdmin(p.holdings || []);
-  renderAllocAdmin('allocAsset', p.allocationByAsset || []);
-  renderAllocAdmin('allocGeo', p.allocationByGeo || []);
 }
 
 /* ─── Sectors list ─────────────────────────────────────────────── */
@@ -427,6 +423,15 @@ async function fetchLivePrice(ticker) {
     const result = data.chart?.result?.[0];
     if (!result) return null;
     return { price: result.meta.regularMarketPrice, currency: result.meta.currency || 'USD' };
+  } catch { return null; }
+}
+
+/* ─── Quote info fetch (company profile) ──────────────────────── */
+async function fetchQuoteInfo(ticker) {
+  try {
+    const r = await fetch(`/api/quote?ticker=${encodeURIComponent(ticker)}`, { cache: 'no-store' });
+    if (!r.ok) return null;
+    return await r.json();
   } catch { return null; }
 }
 
@@ -456,10 +461,35 @@ async function applyLivePriceToRow(tr, i) {
   if (!ticker) return;
   const priceEl = $(`hprice-${i}`);
   if (priceEl) { priceEl.textContent = '…'; priceEl.className = 'price-live mono fetching'; }
-  const result = await fetchLivePrice(ticker);
-  if (!result) { if (priceEl) { priceEl.textContent = '—'; priceEl.className = 'price-live mono'; } return; }
-  const sym      = result.currency === 'EUR' ? '€' : '$';
-  const price    = result.price;
+
+  /* fetch price and quote info in parallel */
+  const [priceResult, quoteInfo] = await Promise.all([
+    fetchLivePrice(ticker),
+    fetchQuoteInfo(ticker),
+  ]);
+
+  /* auto-fill company info if available */
+  if (quoteInfo) {
+    const nameInput   = tr.querySelector('.h-name');
+    const sectorSel   = tr.querySelector('.h-sector');
+    if (nameInput && !nameInput.value.trim() && quoteInfo.name)   nameInput.value = quoteInfo.name;
+    if (sectorSel && !sectorSel.value && quoteInfo.sector)        sectorSel.value = quoteInfo.sector;
+    if (quoteInfo.country)           tr.dataset.country           = quoteInfo.country;
+    if (quoteInfo.marketCapCategory) tr.dataset.marketCapCategory = quoteInfo.marketCapCategory;
+    if (quoteInfo.pe != null)        tr.dataset.pe                = quoteInfo.pe;
+    if (quoteInfo.dividendYield != null) tr.dataset.dividendYield = quoteInfo.dividendYield;
+
+    /* show country badge */
+    const flagEl = $(`hcountry-${i}`);
+    if (flagEl && quoteInfo.country) flagEl.textContent = quoteInfo.country;
+  }
+
+  if (!priceResult) {
+    if (priceEl) { priceEl.textContent = '—'; priceEl.className = 'price-live mono'; }
+    return;
+  }
+  const sym      = priceResult.currency === 'EUR' ? '€' : '$';
+  const price    = priceResult.price;
   const priceStr = `${sym}${fmt(price)}`;
   if (priceEl) { priceEl.textContent = priceStr; priceEl.className = 'price-live mono'; }
   tr.dataset.currentPrice = priceStr;
@@ -518,16 +548,20 @@ function updatePortfolioSummary() {
 function renderHoldingsAdmin(holdings) {
   const tbody = $('holdingsAdminBody');
   tbody.innerHTML = holdings.map((h, i) => {
-    /* seed rawPrice from stored data so weights/P&L work before any live fetch */
     const rawPrice = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, '')) || 0;
     const sym      = (h.currentPrice || '').includes('€') ? '€' : '$';
     const pos      = h.positive;
     return `
     <tr data-i="${i}" data-raw-price="${rawPrice}" data-sym="${sym}"
         data-current-price="${h.currentPrice || ''}" data-pnl="${h.pnl || ''}"
-        data-pnl-pct="${h.pnlPct || ''}" data-positive="${pos}">
+        data-pnl-pct="${h.pnlPct || ''}" data-positive="${pos}"
+        data-country="${h.country || ''}" data-market-cap-category="${h.marketCapCategory || ''}"
+        data-pe="${h.pe || ''}" data-dividend-yield="${h.dividendYield || ''}">
       <td><input class="h-name" value="${h.name || ''}" placeholder="Nom" /></td>
-      <td><input class="h-ticker" value="${h.ticker || ''}" placeholder="TICK" style="text-transform:uppercase" /></td>
+      <td>
+        <input class="h-ticker" value="${h.ticker || ''}" placeholder="TICK" style="text-transform:uppercase" />
+        <div class="h-country-badge mono" id="hcountry-${i}">${h.country || ''}</div>
+      </td>
       <td><select class="h-sector field-select-sm">${sectorOptions(h.sector || '')}</select></td>
       <td><input class="h-qty" type="number" min="0" value="${h.quantity || ''}" placeholder="0" style="width:60px" /></td>
       <td><span class="weight-live mono" id="hweight-${i}">${h.weight || '—'}</span></td>
@@ -539,7 +573,6 @@ function renderHoldingsAdmin(holdings) {
     </tr>`;
   }).join('');
 
-  /* re-calculate weights from stored prices on load */
   updateWeights();
   updatePortfolioSummary();
 
@@ -570,23 +603,28 @@ function collectHoldings() {
   return Array.from($('holdingsAdminBody').querySelectorAll('tr')).map(tr => {
     const weightEl = $(`hweight-${parseInt(tr.dataset.i)}`);
     return {
-      name:         tr.querySelector('.h-name').value,
-      ticker:       tr.querySelector('.h-ticker').value,
-      sector:       tr.querySelector('.h-sector').value,
-      quantity:     parseFloat(tr.querySelector('.h-qty').value) || 0,
-      weight:       tr.dataset.computedWeight || weightEl?.textContent || tr.querySelector('.h-weight')?.value || '',
-      entryPrice:   tr.querySelector('.h-entry').value,
-      currentPrice: tr.dataset.currentPrice || '',
-      pnl:          tr.dataset.pnl || '',
-      pnlPct:       tr.dataset.pnlPct || '',
-      positive:     tr.dataset.positive !== 'false',
+      name:               tr.querySelector('.h-name').value,
+      ticker:             tr.querySelector('.h-ticker').value,
+      sector:             tr.querySelector('.h-sector').value,
+      country:            tr.dataset.country || '',
+      marketCapCategory:  tr.dataset.marketCapCategory || '',
+      pe:                 tr.dataset.pe ? parseFloat(tr.dataset.pe) : null,
+      dividendYield:      tr.dataset.dividendYield ? parseFloat(tr.dataset.dividendYield) : null,
+      quantity:           parseFloat(tr.querySelector('.h-qty').value) || 0,
+      weight:             tr.dataset.computedWeight || weightEl?.textContent || '',
+      entryPrice:         tr.querySelector('.h-entry').value,
+      currentPrice:       tr.dataset.currentPrice || '',
+      pnl:                tr.dataset.pnl || '',
+      pnlPct:             tr.dataset.pnlPct || '',
+      positive:           tr.dataset.positive !== 'false',
     };
   });
 }
 
 $('addHoldingBtn').addEventListener('click', () => {
   const h = collectHoldings();
-  h.push({ name: '', ticker: '', sector: '', quantity: 0, weight: '', entryPrice: '', currentPrice: '', pnl: '', pnlPct: '', positive: true });
+  h.push({ name: '', ticker: '', sector: '', country: '', marketCapCategory: '', pe: null, dividendYield: null,
+    quantity: 0, weight: '', entryPrice: '', currentPrice: '', pnl: '', pnlPct: '', positive: true });
   renderHoldingsAdmin(h);
 });
 
@@ -602,33 +640,56 @@ $('refreshPricesBtn').addEventListener('click', async () => {
   toast('Prix actualisés.', 'success');
 });
 
-/* allocation admin */
-function renderAllocAdmin(containerId, items) {
-  const c = $(containerId);
-  c.innerHTML = items.map((item, i) => `
-    <div class="alloc-row" data-i="${i}">
-      <input type="text" class="field-input" value="${item.label}" placeholder="Libellé" style="flex:1" />
-      <input type="number" class="field-input" value="${item.value}" placeholder="%" min="0" max="100" style="width:80px" />
-      <button class="alloc-remove" data-c="${containerId}" data-i="${i}">✕</button>
-    </div>`).join('');
-  c.querySelectorAll('.alloc-remove').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const items = collectAlloc(btn.dataset.c);
-      items.splice(parseInt(btn.dataset.i), 1);
-      renderAllocAdmin(btn.dataset.c, items);
-    });
+/* ─── Compute allocations from holdings ────────────────────────── */
+function computeAllocationsFromHoldings(holdings) {
+  let total = 0;
+  const bySector = {}, byCountry = {}, byMarketCap = {};
+
+  holdings.forEach(h => {
+    const qty   = parseFloat(h.quantity) || 0;
+    const price = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, '')) || 0;
+    if (qty <= 0 || price <= 0) return;
+    const val = qty * price;
+    total += val;
+    const sector = h.sector || 'Autre';
+    bySector[sector] = (bySector[sector] || 0) + val;
+    const country = h.country || 'Autre';
+    byCountry[country] = (byCountry[country] || 0) + val;
+    const cap = h.marketCapCategory || 'Autre';
+    byMarketCap[cap] = (byMarketCap[cap] || 0) + val;
   });
+
+  if (total <= 0) return null;
+
+  const toArr = obj => Object.entries(obj)
+    .map(([label, v]) => ({ label, value: Math.round(v / total * 100) }))
+    .sort((a, b) => b.value - a.value);
+
+  return { byAsset: toArr(bySector), byGeo: toArr(byCountry), byMarketCap: toArr(byMarketCap) };
 }
 
-function collectAlloc(containerId) {
-  return Array.from($(containerId).querySelectorAll('.alloc-row')).map(row => {
-    const inputs = row.querySelectorAll('input');
-    return { label: inputs[0].value, value: parseFloat(inputs[1].value) || 0 };
-  });
-}
+function renderComputedAllocations() {
+  const holdings = collectHoldings();
+  const computed = computeAllocationsFromHoldings(holdings);
 
-$('addAllocAsset').addEventListener('click', () => { const items = collectAlloc('allocAsset'); items.push({ label: '', value: 0 }); renderAllocAdmin('allocAsset', items); });
-$('addAllocGeo').addEventListener('click', () => { const items = collectAlloc('allocGeo'); items.push({ label: '', value: 0 }); renderAllocAdmin('allocGeo', items); });
+  const renderList = (id, items) => {
+    const el = $(id);
+    if (!el) return;
+    if (!items || !items.length) { el.innerHTML = '<p class="mono" style="color:var(--muted);font-size:11px">Aucune donnée (actualisez les prix)</p>'; return; }
+    el.innerHTML = items.map(item => `
+      <div class="alloc-computed-row">
+        <div class="alloc-computed-bar-wrap">
+          <div class="alloc-computed-bar" style="width:${item.value}%"></div>
+        </div>
+        <span class="alloc-computed-label mono">${item.label}</span>
+        <span class="alloc-computed-value mono">${item.value}%</span>
+      </div>`).join('');
+  };
+
+  renderList('allocComputedAsset', computed?.byAsset);
+  renderList('allocComputedGeo', computed?.byGeo);
+  renderList('allocComputedCap', computed?.byMarketCap);
+}
 
 $('savePortfolioBtn').addEventListener('click', async () => {
   const p = state.portfolio;
@@ -648,7 +709,7 @@ $('savePortfolioBtn').addEventListener('click', async () => {
     const qty   = parseFloat(h.quantity) || 0;
     const price = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, ''));
     const entry = parseFloat((h.entryPrice  || '').replace(/[^0-9.]/g, ''));
-    totalCurrent += qty * price; totalEntry += qty * entry;
+    if (qty > 0 && price > 0) { totalCurrent += qty * price; totalEntry += qty * entry; }
   });
   if (totalCurrent > 0) {
     const pnl = totalCurrent - totalEntry;
@@ -658,8 +719,13 @@ $('savePortfolioBtn').addEventListener('click', async () => {
     p.kpis.totalPnlPositive = pos;
   }
 
-  p.allocationByAsset = collectAlloc('allocAsset');
-  p.allocationByGeo = collectAlloc('allocGeo');
+  /* auto-compute allocations */
+  const computed = computeAllocationsFromHoldings(p.holdings);
+  if (computed) {
+    p.allocationByAsset   = computed.byAsset;
+    p.allocationByGeo     = computed.byGeo;
+    p.marketCapBreakdown  = computed.byMarketCap;
+  }
 
   $('savePortfolioBtn').textContent = 'Publication…';
   $('savePortfolioBtn').disabled = true;
@@ -671,6 +737,104 @@ $('savePortfolioBtn').addEventListener('click', async () => {
   } finally {
     $('savePortfolioBtn').textContent = 'Sauvegarder & publier';
     $('savePortfolioBtn').disabled = false;
+  }
+});
+
+/* ─── Reporting admin ──────────────────────────────────────────── */
+function renderReportingAdmin() {
+  const list = $('reportsList');
+  if (!list) return;
+  const reports = (state.portfolio.reports || []).slice().sort((a, b) => (b.id || 0) - (a.id || 0));
+  if (!reports.length) {
+    list.innerHTML = '<p class="mono" style="color:var(--muted);padding:20px 0">Aucun rapport. Créez-en un.</p>';
+    return;
+  }
+  list.innerHTML = reports.map(r => `
+    <div class="report-admin-row">
+      <div class="report-admin-info">
+        <span class="report-admin-period mono">${r.period || ''}</span>
+        <span class="report-admin-title">${r.title || ''}</span>
+        ${r.perf ? `<span class="mono ${r.perfPositive ? 'positive' : 'negative'}">${r.perf}</span>` : ''}
+      </div>
+      <div class="report-admin-actions">
+        <button class="btn-ghost small report-edit-btn" data-rid="${r.id}">Modifier</button>
+        <button class="btn-ghost small report-delete-btn" data-rid="${r.id}" style="color:var(--negative);border-color:var(--negative)">✕</button>
+      </div>
+    </div>`).join('');
+
+  list.querySelectorAll('.report-edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => openReportForm(parseInt(btn.dataset.rid)));
+  });
+  list.querySelectorAll('.report-delete-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = parseInt(btn.dataset.rid);
+      if (!confirm('Supprimer ce rapport ?')) return;
+      state.portfolio.reports = (state.portfolio.reports || []).filter(r => r.id !== id);
+      try {
+        await ghCommit('data/portfolio.json', state.portfolio, 'Delete report');
+        toast('Rapport supprimé.', 'success');
+        renderReportingAdmin();
+      } catch (err) {
+        toast('Erreur GitHub : ' + err.message, 'error');
+      }
+    });
+  });
+}
+
+function openReportForm(id) {
+  state.editingReportId = id || null;
+  $('reportFormTitle').textContent = id ? 'Modifier le rapport' : 'Nouveau rapport';
+  const r = id ? (state.portfolio.reports || []).find(x => x.id === id) : null;
+  $('rPeriod').value      = r?.period      || '';
+  $('rTitle').value       = r?.title       || '';
+  $('rPerf').value        = r?.perf        || '';
+  $('rPerfPos').checked   = r ? r.perfPositive !== false : true;
+  $('rSummary').value     = r?.summary     || '';
+  $('rCommentary').value  = r?.commentary  || '';
+  $('rHighlights').value  = r?.highlights?.join('\n') || '';
+  $('reportFormWrap').style.display = 'block';
+}
+
+$('addReportBtn').addEventListener('click', () => openReportForm(null));
+$('cancelReportBtn').addEventListener('click', () => { $('reportFormWrap').style.display = 'none'; });
+
+$('saveReportBtn').addEventListener('click', async () => {
+  const period = $('rPeriod').value.trim();
+  const title  = $('rTitle').value.trim();
+  if (!period || !title) { toast('Période et titre requis', 'error'); return; }
+
+  const highlights = $('rHighlights').value.trim().split('\n').map(s => s.trim()).filter(Boolean);
+  const report = {
+    id:           state.editingReportId || (Math.max(0, ...(state.portfolio.reports || []).map(r => r.id || 0)) + 1),
+    period,
+    title,
+    perf:         $('rPerf').value.trim(),
+    perfPositive: $('rPerfPos').checked,
+    summary:      $('rSummary').value.trim(),
+    commentary:   $('rCommentary').value.trim(),
+    highlights,
+  };
+
+  if (!state.portfolio.reports) state.portfolio.reports = [];
+  if (state.editingReportId) {
+    const idx = state.portfolio.reports.findIndex(r => r.id === state.editingReportId);
+    state.portfolio.reports[idx] = report;
+  } else {
+    state.portfolio.reports.unshift(report);
+  }
+
+  $('saveReportBtn').textContent = 'Publication…';
+  $('saveReportBtn').disabled = true;
+  try {
+    await ghCommit('data/portfolio.json', state.portfolio, `${state.editingReportId ? 'Update' : 'Add'} report: ${period}`);
+    toast('Rapport publié ! Vercel déploie en ~30s.', 'success');
+    $('reportFormWrap').style.display = 'none';
+    renderReportingAdmin();
+  } catch (err) {
+    toast('Erreur GitHub : ' + err.message, 'error');
+  } finally {
+    $('saveReportBtn').textContent = 'Sauvegarder & publier';
+    $('saveReportBtn').disabled = false;
   }
 });
 
@@ -726,30 +890,20 @@ async function handleAbFile(file) {
   }
 }
 
-// Mode buttons
 document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setAbMode(btn.dataset.mode)));
-
-// Change photo
 $('abChangePhoto').addEventListener('click', showAbUpload);
-
-// URL input
 $('abImageUrl').addEventListener('blur', e => {
   const v = e.target.value.trim();
   if (v) { abStoredUrl = v; showAbRepos(v); }
 });
-
-// File input
 $('abImageFile').addEventListener('change', e => handleAbFile(e.target.files[0]));
 
-// Drop zone
 const abDropZone = $('abDropZone');
 abDropZone.addEventListener('dragover', e => { e.preventDefault(); abDropZone.style.borderColor = 'var(--accent)'; });
 abDropZone.addEventListener('dragleave', () => { abDropZone.style.borderColor = ''; });
 abDropZone.addEventListener('drop', e => { e.preventDefault(); abDropZone.style.borderColor = ''; handleAbFile(e.dataTransfer.files[0]); });
 
-// Drag-to-reposition
 const reposEl = $('abReposContainer');
-
 function abDragStart(cx, cy) {
   abDragging = true;
   abDragStartX = cx; abDragStartY = cy;
@@ -758,15 +912,11 @@ function abDragStart(cx, cy) {
 function abDragMove(cx, cy) {
   if (!abDragging) return;
   const rect = reposEl.getBoundingClientRect();
-  const dx = (cx - abDragStartX) / rect.width * 100;
-  const dy = (cy - abDragStartY) / rect.height * 100;
-  updateAbPos(abDragStartPosX - dx, abDragStartPosY - dy);
+  updateAbPos(abDragStartPosX - (cx - abDragStartX) / rect.width * 100, abDragStartPosY - (cy - abDragStartY) / rect.height * 100);
 }
-
 reposEl.addEventListener('mousedown', e => { abDragStart(e.clientX, e.clientY); e.preventDefault(); });
 document.addEventListener('mousemove', e => abDragMove(e.clientX, e.clientY));
 document.addEventListener('mouseup', () => { abDragging = false; });
-
 reposEl.addEventListener('touchstart', e => { abDragStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 document.addEventListener('touchmove', e => { if (abDragging) { abDragMove(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
 document.addEventListener('touchend', () => { abDragging = false; });
