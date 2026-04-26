@@ -475,14 +475,17 @@ function updateWeights() {
   rows.forEach(tr => {
     const qty   = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
     const price = parseFloat(tr.dataset.rawPrice) || 0;
-    total += qty * price;
+    if (qty > 0 && price > 0) total += qty * price;
   });
+  if (total <= 0) return;
   rows.forEach(tr => {
+    const i     = parseInt(tr.dataset.i);
     const qty   = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
     const price = parseFloat(tr.dataset.rawPrice) || 0;
-    const w     = total > 0 && price > 0 ? ((qty * price) / total * 100).toFixed(1) + '%' : tr.querySelector('.h-weight')?.value || '';
-    const weightEl = $(`hweight-${parseInt(tr.dataset.i)}`);
-    if (weightEl && total > 0 && price > 0) weightEl.textContent = w;
+    if (qty <= 0 || price <= 0) return;
+    const w = ((qty * price) / total * 100).toFixed(1) + '%';
+    const weightEl = $(`hweight-${i}`);
+    if (weightEl) weightEl.textContent = w;
     tr.dataset.computedWeight = w;
   });
   updatePortfolioSummary();
@@ -514,34 +517,48 @@ function updatePortfolioSummary() {
 /* ─── Holdings admin ───────────────────────────────────────────── */
 function renderHoldingsAdmin(holdings) {
   const tbody = $('holdingsAdminBody');
-  tbody.innerHTML = holdings.map((h, i) => `
-    <tr data-i="${i}" data-current-price="${h.currentPrice || ''}" data-pnl="${h.pnl || ''}" data-pnl-pct="${h.pnlPct || ''}" data-positive="${h.positive}">
+  tbody.innerHTML = holdings.map((h, i) => {
+    /* seed rawPrice from stored data so weights/P&L work before any live fetch */
+    const rawPrice = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, '')) || 0;
+    const sym      = (h.currentPrice || '').includes('€') ? '€' : '$';
+    const pos      = h.positive;
+    return `
+    <tr data-i="${i}" data-raw-price="${rawPrice}" data-sym="${sym}"
+        data-current-price="${h.currentPrice || ''}" data-pnl="${h.pnl || ''}"
+        data-pnl-pct="${h.pnlPct || ''}" data-positive="${pos}">
       <td><input class="h-name" value="${h.name || ''}" placeholder="Nom" /></td>
       <td><input class="h-ticker" value="${h.ticker || ''}" placeholder="TICK" style="text-transform:uppercase" /></td>
-      <td>
-        <select class="h-sector field-select-sm">${sectorOptions(h.sector || '')}</select>
-      </td>
-      <td><input class="h-qty" type="number" min="0" value="${h.quantity || ''}" placeholder="0" style="width:64px" /></td>
+      <td><select class="h-sector field-select-sm">${sectorOptions(h.sector || '')}</select></td>
+      <td><input class="h-qty" type="number" min="0" value="${h.quantity || ''}" placeholder="0" style="width:60px" /></td>
       <td><span class="weight-live mono" id="hweight-${i}">${h.weight || '—'}</span></td>
       <td><input class="h-entry" value="${h.entryPrice || ''}" placeholder="$100" /></td>
       <td><span class="price-live mono" id="hprice-${i}">${h.currentPrice || '—'}</span></td>
-      <td><span class="pnl-live mono ${h.positive ? 'positive' : h.positive === false ? 'negative' : ''}" id="hpnlabs-${i}">${h.pnl || '—'}</span></td>
-      <td><span class="pnl-live mono ${h.positive ? 'positive' : h.positive === false ? 'negative' : ''}" id="hpnlpct-${i}">${h.pnlPct || '—'}</span></td>
+      <td><span class="pnl-live mono ${pos ? 'positive' : pos === false ? 'negative' : ''}" id="hpnlabs-${i}">${h.pnl || '—'}</span></td>
+      <td><span class="pnl-live mono ${pos ? 'positive' : pos === false ? 'negative' : ''}" id="hpnlpct-${i}">${h.pnlPct || '—'}</span></td>
       <td><button class="delete-row" data-i="${i}">✕</button></td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
+
+  /* re-calculate weights from stored prices on load */
+  updateWeights();
+  updatePortfolioSummary();
 
   tbody.querySelectorAll('tr').forEach((tr, i) => {
     tr.querySelector('.h-ticker').addEventListener('blur', () => applyLivePriceToRow(tr, i));
+
     tr.querySelector('.h-qty').addEventListener('input', () => {
       const price = parseFloat(tr.dataset.rawPrice);
       const sym   = tr.dataset.sym || '$';
-      if (price) { computeRowPnl(tr, i, price, sym); updateWeights(); }
+      if (price) computeRowPnl(tr, i, price, sym);
+      updateWeights();
     });
+
     tr.querySelector('.h-entry').addEventListener('blur', () => {
       const price = parseFloat(tr.dataset.rawPrice);
       const sym   = tr.dataset.sym || '$';
       if (price) computeRowPnl(tr, i, price, sym);
     });
+
     const deleteBtn = tr.querySelector('.delete-row');
     deleteBtn.addEventListener('click', () => {
       const h = collectHoldings(); h.splice(parseInt(deleteBtn.dataset.i), 1); renderHoldingsAdmin(h);
