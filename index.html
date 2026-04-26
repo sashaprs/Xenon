@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=6" />
+  <link rel="stylesheet" href="assets/css/style.css?v=7" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -85,6 +85,17 @@
 
       <!-- Performance -->
       <div class="tab-panel active" id="tab-performance">
+        <div class="portfolio-total-bar" id="portfolioTotalBar" style="display:none">
+          <div class="ptb-item">
+            <span class="ptb-label mono">Valeur totale</span>
+            <span class="ptb-value" id="ptbTotalValue">—</span>
+          </div>
+          <div class="ptb-sep"></div>
+          <div class="ptb-item">
+            <span class="ptb-label mono">P&amp;L total</span>
+            <span class="ptb-value" id="ptbTotalPnl">—</span>
+          </div>
+        </div>
         <div class="report-kpis" id="kpisGrid"></div>
         <div class="chart-row">
           <div class="chart-card chart-wide">
@@ -139,9 +150,9 @@
                 <th>Actif</th>
                 <th>Secteur</th>
                 <th class="mono">Poids</th>
-                <th class="mono">Prix d'entrée</th>
-                <th class="mono">Prix actuel</th>
-                <th class="mono">P&amp;L</th>
+                <th class="mono">Entrée</th>
+                <th class="mono">Actuel</th>
+                <th class="mono">P&amp;L $</th>
                 <th class="mono">P&amp;L %</th>
               </tr>
             </thead>
@@ -195,6 +206,6 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=6"></script>
+  <script src="assets/js/main.js?v=7"></script>
 </body>
 </html>

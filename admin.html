@@ -205,12 +205,20 @@
             <button class="btn-ghost" id="refreshPricesBtn">⟳ Actualiser les prix</button>
           </div>
           <p class="holdings-hint mono">Entrez le ticker puis le prix d'entrée — le prix actuel et la performance se calculent automatiquement.</p>
+          <div class="portfolio-summary" id="portfolioSummary" style="display:none">
+            <span class="ps-label mono">Valeur totale</span>
+            <span class="ps-value" id="psTotalValue">—</span>
+            <span class="ps-sep">·</span>
+            <span class="ps-label mono">P&amp;L total</span>
+            <span class="ps-value" id="psTotalPnl">—</span>
+            <span class="ps-pct mono" id="psTotalPct"></span>
+          </div>
           <div class="table-wrapper">
             <table class="admin-table" id="holdingsAdminTable">
               <thead>
                 <tr>
-                  <th>Nom</th><th>Ticker</th><th>Secteur</th><th>Poids</th>
-                  <th>Prix entrée</th><th>Prix actuel</th><th>Perf.</th><th></th>
+                  <th>Nom</th><th>Ticker</th><th>Secteur</th><th>Qté</th><th>Poids</th>
+                  <th>Entrée</th><th>Actuel</th><th>P&amp;L $</th><th>Perf. %</th><th></th>
                 </tr>
               </thead>
               <tbody id="holdingsAdminBody"></tbody>
@@ -348,6 +356,6 @@
     </main>
   </div>
 
-  <script src="assets/js/admin.js?v=6"></script>
+  <script src="assets/js/admin.js?v=7"></script>
 </body>
 </html>

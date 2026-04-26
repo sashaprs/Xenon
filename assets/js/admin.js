@@ -408,6 +408,16 @@ function loadPortfolioForm() {
   renderAllocAdmin('allocGeo', p.allocationByGeo || []);
 }
 
+/* ─── Sectors list ─────────────────────────────────────────────── */
+const SECTORS = ['Tech','Finance','Santé','Énergie','Consommation','Industrie','Matériaux',
+  'Services','Immobilier','Télécom','Semi','IA / AI','Émergents','ETF','Oblig.','Crypto',
+  'Commodités','E-comm','Autre'];
+
+function sectorOptions(current) {
+  return `<option value="">— Secteur —</option>` +
+    SECTORS.map(s => `<option${s === current ? ' selected' : ''}>${s}</option>`).join('');
+}
+
 /* ─── Live price fetch ─────────────────────────────────────────── */
 async function fetchLivePrice(ticker) {
   try {
@@ -420,99 +430,158 @@ async function fetchLivePrice(ticker) {
   } catch { return null; }
 }
 
+function fmt(n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+function computeRowPnl(tr, i, price, sym) {
+  const entry = parseFloat(tr.querySelector('.h-entry')?.value.replace(/[^0-9.]/g, ''));
+  const qty   = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
+  if (!entry) return;
+  const pct      = (price - entry) / entry * 100;
+  const positive = pct >= 0;
+  const pctStr   = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
+  const pnlAbs   = (price - entry) * qty;
+  const pnlStr   = qty ? `${positive ? '+' : ''}${sym}${fmt(Math.abs(pnlAbs))}` : `${positive ? '+' : ''}${sym}${fmt(Math.abs(price - entry))}`;
+  tr.dataset.pnl    = pnlStr;
+  tr.dataset.pnlPct = pctStr;
+  tr.dataset.positive = positive;
+  const pnlAbsEl = $(`hpnlabs-${i}`);
+  const pnlPctEl = $(`hpnlpct-${i}`);
+  if (pnlAbsEl) { pnlAbsEl.textContent = pnlStr; pnlAbsEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
+  if (pnlPctEl) { pnlPctEl.textContent = pctStr; pnlPctEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
+  updatePortfolioSummary();
+}
+
 async function applyLivePriceToRow(tr, i) {
   const ticker = tr.querySelector('.h-ticker')?.value.trim().toUpperCase();
   if (!ticker) return;
   const priceEl = $(`hprice-${i}`);
-  const pnlEl = $(`hpnl-${i}`);
   if (priceEl) { priceEl.textContent = '…'; priceEl.className = 'price-live mono fetching'; }
   const result = await fetchLivePrice(ticker);
   if (!result) { if (priceEl) { priceEl.textContent = '—'; priceEl.className = 'price-live mono'; } return; }
-  const sym = result.currency === 'EUR' ? '€' : '$';
-  const price = result.price;
-  const priceStr = `${sym}${price.toFixed(2)}`;
+  const sym      = result.currency === 'EUR' ? '€' : '$';
+  const price    = result.price;
+  const priceStr = `${sym}${fmt(price)}`;
   if (priceEl) { priceEl.textContent = priceStr; priceEl.className = 'price-live mono'; }
   tr.dataset.currentPrice = priceStr;
-  const entry = parseFloat(tr.querySelector('.h-entry')?.value.replace(/[^0-9.]/g, ''));
-  if (!entry) return;
-  const pct = (price - entry) / entry * 100;
-  const positive = pct >= 0;
-  const pctStr = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
-  const pnlStr = `${positive ? '+' : ''}${sym}${Math.abs(price - entry).toFixed(2)}`;
-  tr.dataset.pnl = pnlStr;
-  tr.dataset.pnlPct = pctStr;
-  tr.dataset.positive = positive;
-  if (pnlEl) { pnlEl.textContent = pctStr; pnlEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
+  tr.dataset.rawPrice = price;
+  tr.dataset.sym = sym;
+  computeRowPnl(tr, i, price, sym);
+  updateWeights();
 }
 
-/* holdings admin */
+function updateWeights() {
+  const rows = Array.from($('holdingsAdminBody').querySelectorAll('tr'));
+  let total = 0;
+  rows.forEach(tr => {
+    const qty   = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
+    const price = parseFloat(tr.dataset.rawPrice) || 0;
+    total += qty * price;
+  });
+  rows.forEach(tr => {
+    const qty   = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
+    const price = parseFloat(tr.dataset.rawPrice) || 0;
+    const w     = total > 0 && price > 0 ? ((qty * price) / total * 100).toFixed(1) + '%' : tr.querySelector('.h-weight')?.value || '';
+    const weightEl = $(`hweight-${parseInt(tr.dataset.i)}`);
+    if (weightEl && total > 0 && price > 0) weightEl.textContent = w;
+    tr.dataset.computedWeight = w;
+  });
+  updatePortfolioSummary();
+}
+
+function updatePortfolioSummary() {
+  const rows = Array.from($('holdingsAdminBody').querySelectorAll('tr'));
+  let totalCurrent = 0, totalEntry = 0, hasPrices = false;
+  rows.forEach(tr => {
+    const qty    = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
+    const price  = parseFloat(tr.dataset.rawPrice) || 0;
+    const entry  = parseFloat(tr.querySelector('.h-entry')?.value.replace(/[^0-9.]/g, '')) || 0;
+    if (price > 0 && qty > 0) { hasPrices = true; totalCurrent += qty * price; totalEntry += qty * entry; }
+  });
+  const summaryEl = $('portfolioSummary');
+  if (!summaryEl) return;
+  if (!hasPrices) { summaryEl.style.display = 'none'; return; }
+  summaryEl.style.display = 'flex';
+  const pnl = totalCurrent - totalEntry;
+  const pct = totalEntry > 0 ? (pnl / totalEntry * 100).toFixed(1) : 0;
+  const pos = pnl >= 0;
+  $('psTotalValue').textContent = `$${totalCurrent.toLocaleString('fr-FR', { maximumFractionDigits: 0 })}`;
+  $('psTotalPnl').textContent   = `${pos ? '+' : ''}$${Math.abs(pnl).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}`;
+  $('psTotalPnl').className     = `ps-value ${pos ? 'positive' : 'negative'}`;
+  $('psTotalPct').textContent   = `(${pos ? '+' : ''}${pct}%)`;
+  $('psTotalPct').className     = `ps-pct mono ${pos ? 'positive' : 'negative'}`;
+}
+
+/* ─── Holdings admin ───────────────────────────────────────────── */
 function renderHoldingsAdmin(holdings) {
   const tbody = $('holdingsAdminBody');
   tbody.innerHTML = holdings.map((h, i) => `
     <tr data-i="${i}" data-current-price="${h.currentPrice || ''}" data-pnl="${h.pnl || ''}" data-pnl-pct="${h.pnlPct || ''}" data-positive="${h.positive}">
       <td><input class="h-name" value="${h.name || ''}" placeholder="Nom" /></td>
       <td><input class="h-ticker" value="${h.ticker || ''}" placeholder="TICK" style="text-transform:uppercase" /></td>
-      <td><input class="h-sector" value="${h.sector || ''}" placeholder="Secteur" /></td>
-      <td><input class="h-weight" value="${h.weight || ''}" placeholder="14.2%" /></td>
+      <td>
+        <select class="h-sector field-select-sm">${sectorOptions(h.sector || '')}</select>
+      </td>
+      <td><input class="h-qty" type="number" min="0" value="${h.quantity || ''}" placeholder="0" style="width:64px" /></td>
+      <td><span class="weight-live mono" id="hweight-${i}">${h.weight || '—'}</span></td>
       <td><input class="h-entry" value="${h.entryPrice || ''}" placeholder="$100" /></td>
       <td><span class="price-live mono" id="hprice-${i}">${h.currentPrice || '—'}</span></td>
-      <td><span class="pnl-live mono ${h.positive ? 'positive' : h.positive === false ? 'negative' : ''}" id="hpnl-${i}">${h.pnlPct || '—'}</span></td>
+      <td><span class="pnl-live mono ${h.positive ? 'positive' : h.positive === false ? 'negative' : ''}" id="hpnlabs-${i}">${h.pnl || '—'}</span></td>
+      <td><span class="pnl-live mono ${h.positive ? 'positive' : h.positive === false ? 'negative' : ''}" id="hpnlpct-${i}">${h.pnlPct || '—'}</span></td>
       <td><button class="delete-row" data-i="${i}">✕</button></td>
     </tr>`).join('');
 
   tbody.querySelectorAll('tr').forEach((tr, i) => {
     tr.querySelector('.h-ticker').addEventListener('blur', () => applyLivePriceToRow(tr, i));
+    tr.querySelector('.h-qty').addEventListener('input', () => {
+      const price = parseFloat(tr.dataset.rawPrice);
+      const sym   = tr.dataset.sym || '$';
+      if (price) { computeRowPnl(tr, i, price, sym); updateWeights(); }
+    });
     tr.querySelector('.h-entry').addEventListener('blur', () => {
-      const priceEl = $(`hprice-${i}`);
-      const priceStr = priceEl?.textContent;
-      if (!priceStr || priceStr === '—' || priceStr === '…') return;
-      const price = parseFloat(priceStr.replace(/[^0-9.]/g, ''));
-      const sym = priceStr.includes('€') ? '€' : '$';
-      const entry = parseFloat(tr.querySelector('.h-entry').value.replace(/[^0-9.]/g, ''));
-      if (!price || !entry) return;
-      const pct = (price - entry) / entry * 100;
-      const positive = pct >= 0;
-      const pctStr = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
-      tr.dataset.pnl = `${positive ? '+' : ''}${sym}${Math.abs(price - entry).toFixed(2)}`;
-      tr.dataset.pnlPct = pctStr;
-      tr.dataset.positive = positive;
-      const pnlEl = $(`hpnl-${i}`);
-      if (pnlEl) { pnlEl.textContent = pctStr; pnlEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
+      const price = parseFloat(tr.dataset.rawPrice);
+      const sym   = tr.dataset.sym || '$';
+      if (price) computeRowPnl(tr, i, price, sym);
     });
     const deleteBtn = tr.querySelector('.delete-row');
     deleteBtn.addEventListener('click', () => {
-      const h = collectHoldings();
-      h.splice(parseInt(deleteBtn.dataset.i), 1);
-      renderHoldingsAdmin(h);
+      const h = collectHoldings(); h.splice(parseInt(deleteBtn.dataset.i), 1); renderHoldingsAdmin(h);
     });
   });
 }
 
 function collectHoldings() {
-  return Array.from($('holdingsAdminBody').querySelectorAll('tr')).map(tr => ({
-    name: tr.querySelector('.h-name').value,
-    ticker: tr.querySelector('.h-ticker').value,
-    sector: tr.querySelector('.h-sector').value,
-    weight: tr.querySelector('.h-weight').value,
-    entryPrice: tr.querySelector('.h-entry').value,
-    currentPrice: tr.dataset.currentPrice || '',
-    pnl: tr.dataset.pnl || '',
-    pnlPct: tr.dataset.pnlPct || '',
-    positive: tr.dataset.positive !== 'false',
-  }));
+  return Array.from($('holdingsAdminBody').querySelectorAll('tr')).map(tr => {
+    const weightEl = $(`hweight-${parseInt(tr.dataset.i)}`);
+    return {
+      name:         tr.querySelector('.h-name').value,
+      ticker:       tr.querySelector('.h-ticker').value,
+      sector:       tr.querySelector('.h-sector').value,
+      quantity:     parseFloat(tr.querySelector('.h-qty').value) || 0,
+      weight:       tr.dataset.computedWeight || weightEl?.textContent || tr.querySelector('.h-weight')?.value || '',
+      entryPrice:   tr.querySelector('.h-entry').value,
+      currentPrice: tr.dataset.currentPrice || '',
+      pnl:          tr.dataset.pnl || '',
+      pnlPct:       tr.dataset.pnlPct || '',
+      positive:     tr.dataset.positive !== 'false',
+    };
+  });
 }
 
 $('addHoldingBtn').addEventListener('click', () => {
   const h = collectHoldings();
-  h.push({ name: '', ticker: '', sector: '', weight: '', entryPrice: '', currentPrice: '', pnl: '', pnlPct: '', positive: true });
+  h.push({ name: '', ticker: '', sector: '', quantity: 0, weight: '', entryPrice: '', currentPrice: '', pnl: '', pnlPct: '', positive: true });
   renderHoldingsAdmin(h);
 });
 
 $('refreshPricesBtn').addEventListener('click', async () => {
+  const btn = $('refreshPricesBtn');
+  btn.textContent = '⟳ Actualisation…';
+  btn.disabled = true;
   const rows = Array.from($('holdingsAdminBody').querySelectorAll('tr'));
-  for (const tr of rows) {
-    await applyLivePriceToRow(tr, parseInt(tr.dataset.i));
-  }
+  for (const tr of rows) await applyLivePriceToRow(tr, parseInt(tr.dataset.i));
+  updateWeights();
+  btn.textContent = '⟳ Actualiser les prix';
+  btn.disabled = false;
   toast('Prix actualisés.', 'success');
 });
 
@@ -555,6 +624,23 @@ $('savePortfolioBtn').addEventListener('click', async () => {
     alpha: $('kAlpha').value, alphaPositive: $('kAlphaPos').checked,
   };
   p.holdings = collectHoldings();
+
+  /* compute and store portfolio totals */
+  let totalCurrent = 0, totalEntry = 0;
+  p.holdings.forEach(h => {
+    const qty   = parseFloat(h.quantity) || 0;
+    const price = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, ''));
+    const entry = parseFloat((h.entryPrice  || '').replace(/[^0-9.]/g, ''));
+    totalCurrent += qty * price; totalEntry += qty * entry;
+  });
+  if (totalCurrent > 0) {
+    const pnl = totalCurrent - totalEntry;
+    const pos = pnl >= 0;
+    p.kpis.totalValue       = `$${Math.round(totalCurrent).toLocaleString('fr-FR')}`;
+    p.kpis.totalPnl         = `${pos ? '+' : ''}$${Math.abs(Math.round(pnl)).toLocaleString('fr-FR')}`;
+    p.kpis.totalPnlPositive = pos;
+  }
+
   p.allocationByAsset = collectAlloc('allocAsset');
   p.allocationByGeo = collectAlloc('allocGeo');
 
