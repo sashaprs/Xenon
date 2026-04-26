@@ -230,46 +230,42 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   cursor: pointer;
   transition: transform 0.3s;
   position: relative;
-  display: flex;
-  flex-direction: column;
 }
 .article-card:hover { transform: translateY(-2px); }
 .article-card:hover .article-image img { transform: scale(1.04); }
 
-/* ── Featured card: content overlaid on image ── */
+/* ── Featured: image left / content right ── */
 .article-featured {
   grid-column: 1 / 3;
-  grid-row: 1 / 2;
-  position: relative;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  min-height: 320px;
 }
 .article-featured .article-image {
-  height: 360px;
-  flex: none;
-}
-.article-featured .article-image-overlay {
-  background: linear-gradient(to bottom, rgba(8,8,8,0.1) 0%, rgba(8,8,8,0.75) 60%, rgba(8,8,8,0.97) 100%);
+  height: 100%;
+  min-height: 320px;
 }
 .article-featured .article-content {
-  position: absolute;
-  bottom: 0; left: 0; right: 0;
-  padding: 28px 32px 32px;
-  background: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 32px 28px;
 }
+.article-featured .article-title { font-size: 20px; }
 
-/* ── Regular cards ── */
+/* ── Regular cards: image top / content below ── */
 .article-image {
   height: 200px;
   overflow: hidden;
   background: #141414;
   position: relative;
-  flex: none;
 }
 .article-image img {
-  transition: transform 0.5s ease;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
+  transition: transform 0.5s ease;
 }
 .article-image.no-img {
   display: flex;
@@ -287,7 +283,7 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .article-image-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent 30%, rgba(14,14,14,0.85) 100%);
+  background: linear-gradient(to bottom, transparent 40%, rgba(14,14,14,0.7) 100%);
 }
 
 .article-content { padding: 20px 24px 24px; flex: 1; }
