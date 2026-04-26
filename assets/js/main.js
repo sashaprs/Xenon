@@ -173,18 +173,37 @@ function initAllocationCharts(p) {
   }
 }
 
+/* ─── Render About ─────────────────────────────────────────────── */
+function renderAbout(about) {
+  const wrap = document.getElementById('aboutPhotoWrap');
+  const name = document.getElementById('aboutName');
+  const role = document.getElementById('aboutRole');
+  const text = document.getElementById('aboutText');
+  if (!wrap) return;
+  if (about.photo) {
+    wrap.innerHTML = `<img src="${about.photo}" alt="${about.name}" />`;
+  } else {
+    wrap.innerHTML = `<div class="about-photo-empty mono">Photo à venir</div>`;
+  }
+  if (name) name.textContent = about.name || '';
+  if (role) role.textContent = about.role || '';
+  if (text) text.textContent = about.text || '';
+}
+
 /* ─── Bootstrap ────────────────────────────────────────────────── */
 async function init() {
   try {
-    const [articles, portfolio] = await Promise.all([
+    const [articles, portfolio, about] = await Promise.all([
       fetch('data/articles.json').then(r => r.json()),
       fetch('data/portfolio.json').then(r => r.json()),
+      fetch('data/about.json').then(r => r.json()).catch(() => ({})),
     ]);
     window._portfolio = portfolio;
     renderArticles(articles);
     renderKPIs(portfolio.kpis);
     renderHoldings(portfolio.holdings);
     initPerformanceCharts(portfolio);
+    renderAbout(about);
     document.querySelectorAll('.section-header, .chart-card').forEach(observe);
   } catch (e) {
     console.error('Data load failed', e);

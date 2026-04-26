@@ -41,6 +41,9 @@
         <button class="sidebar-item" data-view="portfolio">
           <span class="sidebar-icon">◈</span> Portfolio
         </button>
+        <button class="sidebar-item" data-view="about">
+          <span class="sidebar-icon">◈</span> À propos
+        </button>
         <button class="sidebar-item" data-view="settings">
           <span class="sidebar-icon">◈</span> Paramètres
         </button>
@@ -194,6 +197,56 @@
             <h3 class="alloc-title mono">Exposition géographique</h3>
             <div id="allocGeo" class="alloc-list"></div>
             <button class="btn-ghost small" id="addAllocGeo">+ Ajouter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── À propos view ── -->
+      <div class="view" id="view-about">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">À propos</h1>
+            <p class="view-sub mono">Texte et photo affichés sur la page d'accueil</p>
+          </div>
+          <button class="btn-primary" id="saveAboutBtn">Sauvegarder &amp; publier</button>
+        </div>
+
+        <div class="settings-sections">
+          <div class="settings-card">
+            <div class="form-grid">
+              <div class="form-col">
+                <div class="field">
+                  <label class="field-label mono">Nom</label>
+                  <input type="text" id="abName" class="field-input" placeholder="Votre nom" />
+                </div>
+                <div class="field">
+                  <label class="field-label mono">Rôle / Titre</label>
+                  <input type="text" id="abRole" class="field-input" placeholder="ex: Analyste & Investisseur" />
+                </div>
+                <div class="field">
+                  <label class="field-label mono">Photo</label>
+                  <div class="image-upload-area" id="abImageUploadArea">
+                    <div class="image-preview" id="abImagePreview" style="display:none">
+                      <img id="abImagePreviewImg" src="" alt="" />
+                      <button type="button" class="image-remove" id="abRemoveImage">✕</button>
+                    </div>
+                    <div class="image-placeholder" id="abImagePlaceholder">
+                      <span class="mono">Glisser une image ou</span>
+                      <label class="btn-ghost small" for="abImageFile">Choisir un fichier</label>
+                      <input type="file" id="abImageFile" accept="image/*" style="display:none" />
+                      <div class="field-or mono">— ou —</div>
+                      <input type="url" id="abImageUrl" class="field-input" placeholder="https://… URL de la photo" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-col">
+                <div class="field field-full">
+                  <label class="field-label mono">Texte de présentation</label>
+                  <textarea id="abText" class="field-input field-textarea" rows="16" placeholder="Votre présentation ici…"></textarea>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

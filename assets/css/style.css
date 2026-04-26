@@ -528,6 +528,89 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .footer-links a:hover { color: var(--white); }
 .footer-admin { color: var(--accent) !important; font-size: 11px !important; }
 
+/* ─── À propos ─────────────────────────────────────────────────── */
+.about-section {
+  padding: 0;
+  overflow: hidden;
+}
+.about-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 660px;
+  align-items: center;
+}
+.about-photo-wrap {
+  position: relative;
+  height: 660px;
+  overflow: hidden;
+}
+.about-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+.about-photo-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, transparent 55%, var(--bg) 100%),
+    linear-gradient(to bottom, var(--bg) 0%, transparent 12%, transparent 88%, var(--bg) 100%);
+  pointer-events: none;
+}
+.about-photo-empty {
+  width: 100%;
+  height: 100%;
+  background: rgba(255,255,255,0.02);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-family: var(--mono);
+}
+.about-content {
+  padding: 80px clamp(32px, 6vw, 100px) 80px 48px;
+}
+.about-tag {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--mono);
+  margin-bottom: 28px;
+}
+.about-name {
+  font-size: clamp(28px, 3.5vw, 48px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 10px;
+}
+.about-role {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-family: var(--mono);
+  margin-bottom: 36px;
+}
+.about-divider {
+  width: 28px;
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 32px;
+}
+.about-text {
+  font-size: 15.5px;
+  line-height: 1.85;
+  color: rgba(240,240,240,0.6);
+  max-width: 500px;
+}
+
 /* ─── Reveal animation ─────────────────────────────────────────── */
 .reveal {
   opacity: 0;
@@ -549,6 +632,11 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
   }
   .article-featured { grid-column: 1 / -1; }
   .chart-row { grid-template-columns: 1fr; }
+  .about-layout { grid-template-columns: 1fr; min-height: auto; }
+  .about-photo-wrap { height: 420px; }
+  .about-photo-wrap::after { background: linear-gradient(to bottom, transparent 70%, var(--bg) 100%); }
+  .about-content { padding: 48px 32px 80px; }
+  .about-text { max-width: 100%; }
 }
 @media (max-width: 680px) {
   .nav { padding: 0 20px; }

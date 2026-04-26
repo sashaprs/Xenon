@@ -120,6 +120,7 @@ async function showApp() {
   await loadRemoteData();
   renderArticlesList();
   loadPortfolioForm();
+  loadAboutForm();
   loadSettings();
 }
 
@@ -460,6 +461,95 @@ $('savePortfolioBtn').addEventListener('click', async () => {
   } finally {
     $('savePortfolioBtn').textContent = 'Sauvegarder & publier';
     $('savePortfolioBtn').disabled = false;
+  }
+});
+
+/* ─── À propos ─────────────────────────────────────────────────── */
+function setAbImagePreview(src) {
+  if (src) {
+    $('abImagePreviewImg').src = src;
+    $('abImagePreview').style.display = 'block';
+    $('abImagePlaceholder').style.display = 'none';
+  } else {
+    $('abImagePreview').style.display = 'none';
+    $('abImagePlaceholder').style.display = 'flex';
+  }
+}
+
+async function loadAboutForm() {
+  try {
+    const f = await ghGet('data/about.json');
+    const ab = b64decode(f.content);
+    $('abName').value = ab.name || '';
+    $('abRole').value = ab.role || '';
+    $('abText').value = ab.text || '';
+    if (ab.photo) { $('abImageUrl').value = ab.photo; setAbImagePreview(ab.photo); }
+  } catch {
+    /* file may not exist yet — leave form empty */
+  }
+}
+
+$('abImageUrl').addEventListener('input', e => setAbImagePreview(e.target.value));
+$('abRemoveImage').addEventListener('click', () => { $('abImageUrl').value = ''; $('abImageFile').value = ''; setAbImagePreview(''); });
+
+$('abImageFile').addEventListener('change', async e => {
+  const file = e.target.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  const blobUrl = URL.createObjectURL(file);
+  setAbImagePreview(blobUrl);
+  $('abImageUrl').value = '';
+  toast('Upload en cours…', 'info');
+  try {
+    const path = await uploadImageToGitHub(file);
+    $('abImageUrl').value = path;
+    toast('Photo uploadée.', 'success');
+  } catch (err) {
+    URL.revokeObjectURL(blobUrl);
+    toast('Erreur upload : ' + err.message, 'error');
+    setAbImagePreview('');
+  }
+});
+
+const abDropArea = $('abImageUploadArea');
+abDropArea.addEventListener('dragover', e => { e.preventDefault(); abDropArea.style.borderColor = 'var(--accent)'; });
+abDropArea.addEventListener('dragleave', () => { abDropArea.style.borderColor = ''; });
+abDropArea.addEventListener('drop', async e => {
+  e.preventDefault();
+  abDropArea.style.borderColor = '';
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  const blobUrl = URL.createObjectURL(file);
+  setAbImagePreview(blobUrl);
+  $('abImageUrl').value = '';
+  toast('Upload en cours…', 'info');
+  try {
+    const path = await uploadImageToGitHub(file);
+    $('abImageUrl').value = path;
+    toast('Photo uploadée.', 'success');
+  } catch (err) {
+    URL.revokeObjectURL(blobUrl);
+    toast('Erreur upload : ' + err.message, 'error');
+    setAbImagePreview('');
+  }
+});
+
+$('saveAboutBtn').addEventListener('click', async () => {
+  const about = {
+    photo: $('abImageUrl').value.trim(),
+    name: $('abName').value.trim(),
+    role: $('abRole').value.trim(),
+    text: $('abText').value.trim(),
+  };
+  $('saveAboutBtn').textContent = 'Publication…';
+  $('saveAboutBtn').disabled = true;
+  try {
+    await ghCommit('data/about.json', about, 'Update about section');
+    toast('À propos publié ! Vercel déploie en ~30s.', 'success');
+  } catch (err) {
+    toast('Erreur GitHub : ' + err.message, 'error');
+  } finally {
+    $('saveAboutBtn').textContent = 'Sauvegarder & publier';
+    $('saveAboutBtn').disabled = false;
   }
 });
 
