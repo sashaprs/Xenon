@@ -12,8 +12,7 @@
 </head>
 <body>
 
-  <!-- Navigation -->
-  <nav class="nav" id="nav">
+  <nav class="nav scrolled" id="nav">
     <div class="nav-inner">
       <a href="index.html" class="nav-logo">XENON</a>
       <div class="nav-links">
@@ -24,121 +23,8 @@
     </div>
   </nav>
 
-  <main class="article-page">
-
-    <!-- Article hero -->
-    <header class="article-hero">
-      <div class="article-hero-bg">
-        <img src="assets/images/article-1.jpg" alt="" onerror="this.style.display='none'" />
-        <div class="article-hero-overlay"></div>
-      </div>
-      <div class="container">
-        <div class="article-breadcrumb mono">
-          <a href="index.html#articles">← Articles</a>
-        </div>
-        <div class="article-hero-meta">
-          <span class="article-tag">Marchés</span>
-          <span class="article-date mono">25 Avril 2025 — 12 min de lecture</span>
-        </div>
-        <h1 class="article-hero-title">
-          Le cycle du capital-risque en 2025 :<br />
-          compression des multiples et retour aux fondamentaux
-        </h1>
-      </div>
-    </header>
-
-    <!-- Article body -->
-    <div class="article-body">
-      <div class="container">
-        <div class="article-layout">
-
-          <!-- Content -->
-          <div class="article-content-main">
-
-            <p class="article-lead">
-              Après deux années de correction sévère sur les valorisations, le marché du capital-risque amorce une stabilisation. Les fondamentaux reprennent leurs droits sur la spéculation, et les investisseurs redécouvrent une discipline longtemps oubliée.
-            </p>
-
-            <h2>Un cycle de correction inévitable</h2>
-            <p>
-              Entre 2020 et 2022, les taux d'intérêt proches de zéro ont créé une anomalie historique dans l'allocation de capital. Des multiples de 100x le chiffre d'affaires sont devenus la norme pour des startups SaaS n'ayant jamais affiché un centime de profit. Le ZIRP (Zero Interest Rate Policy) a fondamentalement distordu la perception du risque.
-            </p>
-            <p>
-              La remontée des taux en 2022-2023 a mis fin brutalement à cette période. Les LPs ont commencé à questionner leurs expositions illiquides. Les fonds se sont retrouvés avec des portefeuilles valorisés sur des hypothèses devenues irréalistes.
-            </p>
-
-            <div class="article-quote">
-              <blockquote>
-                "Dans un environnement de taux normalisés, la rentabilité n'est plus une option — c'est le prérequis minimum pour accéder au capital."
-              </blockquote>
-              <cite class="mono">— Partner, fonds early-stage Tier 1</cite>
-            </div>
-
-            <h2>La nouvelle grille d'évaluation</h2>
-            <p>
-              Les GPs qui survivent et prospèrent en 2025 ont adopté une grille d'évaluation radicalement différente. Le "Rule of 40" est redevenu la métrique centrale : la somme du taux de croissance et de la marge opérationnelle doit dépasser 40%.
-            </p>
-            <p>
-              Plus significatif encore : le burn multiple — ratio du capital consommé sur l'ARR généré — est maintenant scruté dès le seed. Un burn multiple supérieur à 2x déclenche des questions sérieuses sur l'efficacité du modèle.
-            </p>
-
-            <div class="article-image-full">
-              <img src="assets/images/article-1-body.jpg" alt="Graphique de valorisation" onerror="this.parentNode.style.display='none'" />
-              <span class="article-image-caption mono">Évolution des multiples EV/Revenue par secteur (2019–2025)</span>
-            </div>
-
-            <h2>Où va le capital en 2025 ?</h2>
-            <p>
-              Trois thèses concentrent l'essentiel des engagements early-stage cette année : l'infrastructure IA (compute, orchestration, fine-tuning), la cybersécurité dans un contexte de prolifération des modèles génératifs, et les solutions de productivité B2B à ROI mesurable à court terme.
-            </p>
-            <p>
-              Les entreprises de consommation et les marketplaces à deux faces peinent à lever, sauf si elles affichent une unit economics solide dès le Series A. Le financement "growth at all costs" appartient à une autre époque.
-            </p>
-
-            <h2>Implications pour les fondateurs</h2>
-            <p>
-              La fenêtre de levée s'est resserrée à 18 mois maximum de runway avant de retourner lever. Les fondateurs qui optimisaient uniquement pour la croissance doivent réapprendre à piloter sur la marge et sur le cash flow opérationnel.
-            </p>
-            <p>
-              C'est une transformation douloureuse, mais saine. Les entreprises qui sortiront de ce cycle seront structurellement plus robustes que celles construites dans le ZIRP. La prochaine génération de licornes sera née dans la contrainte.
-            </p>
-
-          </div>
-
-          <!-- Sidebar -->
-          <aside class="article-sidebar">
-            <div class="sidebar-card">
-              <span class="sidebar-label mono">Auteur</span>
-              <p class="sidebar-author">Xenon Capital</p>
-            </div>
-            <div class="sidebar-card">
-              <span class="sidebar-label mono">Thèmes</span>
-              <div class="sidebar-tags">
-                <span class="article-tag">Marchés</span>
-                <span class="article-tag">Venture Capital</span>
-                <span class="article-tag">Startups</span>
-                <span class="article-tag">Macro</span>
-              </div>
-            </div>
-            <div class="sidebar-card">
-              <span class="sidebar-label mono">Articles liés</span>
-              <div class="sidebar-related">
-                <a href="article.html?id=2" class="sidebar-related-link">
-                  <span class="sidebar-related-tag mono">Tech</span>
-                  IA générative : infrastructure vs. modèles, où va la valeur ?
-                </a>
-                <a href="article.html?id=4" class="sidebar-related-link">
-                  <span class="sidebar-related-tag mono">Finance</span>
-                  Private equity en 2025 : la liquidité comme nouveau différenciateur
-                </a>
-              </div>
-            </div>
-          </aside>
-
-        </div>
-      </div>
-    </div>
-
+  <main class="article-page" id="articlePage">
+    <div class="article-loading mono">Chargement…</div>
   </main>
 
   <footer class="footer">
@@ -155,10 +41,97 @@
   </footer>
 
   <script>
+    /* simple markdown-ish parser */
+    function parseContent(text) {
+      return text.split('\n\n').map(block => {
+        block = block.trim();
+        if (!block) return '';
+        if (block.startsWith('## ')) return `<h2>${block.slice(3)}</h2>`;
+        if (block.startsWith('> ')) {
+          const inner = block.slice(2);
+          const sep = inner.indexOf(' | ');
+          const quote = sep > -1 ? inner.slice(0, sep) : inner;
+          const cite = sep > -1 ? inner.slice(sep + 3) : '';
+          return `<div class="article-quote"><blockquote>${quote}</blockquote>${cite ? `<cite class="mono">— ${cite}</cite>` : ''}</div>`;
+        }
+        if (block.startsWith('[image:')) {
+          const inner = block.slice(7, -1);
+          const sep = inner.indexOf(' | ');
+          const url = sep > -1 ? inner.slice(0, sep).trim() : inner.trim();
+          const cap = sep > -1 ? inner.slice(sep + 3).trim() : '';
+          return `<div class="article-image-full"><img src="${url}" alt="${cap}" /><span class="article-image-caption mono">${cap}</span></div>`;
+        }
+        return `<p>${block}</p>`;
+      }).join('');
+    }
+
+    async function loadArticle() {
+      const id = parseInt(new URLSearchParams(location.search).get('id'));
+      const page = document.getElementById('articlePage');
+      try {
+        const articles = await fetch('data/articles.json').then(r => r.json());
+        const article = articles.find(a => a.id === id);
+        if (!article) { page.innerHTML = '<p class="mono" style="padding:120px 40px;color:var(--muted)">Article introuvable.</p>'; return; }
+
+        document.title = `${article.title} — Xenon`;
+        const related = articles.filter(a => a.id !== id).slice(0, 2);
+
+        page.innerHTML = `
+          <header class="article-hero">
+            <div class="article-hero-bg">
+              ${article.image ? `<img src="${article.image}" alt="" />` : ''}
+              <div class="article-hero-overlay"></div>
+            </div>
+            <div class="container">
+              <div class="article-breadcrumb mono"><a href="index.html#articles">← Articles</a></div>
+              <div class="article-hero-meta">
+                <span class="article-tag">${article.sector}</span>
+                <span class="article-date mono">${article.date}</span>
+              </div>
+              <h1 class="article-hero-title">${article.title}</h1>
+            </div>
+          </header>
+
+          <div class="article-body">
+            <div class="container">
+              <div class="article-layout">
+                <div class="article-content-main">
+                  <p class="article-lead">${article.subtitle || article.excerpt}</p>
+                  ${parseContent(article.content)}
+                </div>
+                <aside class="article-sidebar">
+                  <div class="sidebar-card">
+                    <span class="sidebar-label mono">Secteur</span>
+                    <div class="sidebar-tags"><span class="article-tag">${article.sector}</span></div>
+                  </div>
+                  <div class="sidebar-card">
+                    <span class="sidebar-label mono">Date</span>
+                    <p class="sidebar-author mono">${article.date}</p>
+                  </div>
+                  ${related.length ? `
+                  <div class="sidebar-card">
+                    <span class="sidebar-label mono">Articles liés</span>
+                    <div class="sidebar-related">
+                      ${related.map(r => `
+                        <a href="article.html?id=${r.id}" class="sidebar-related-link">
+                          <span class="sidebar-related-tag mono">${r.sector}</span>
+                          ${r.title}
+                        </a>`).join('')}
+                    </div>
+                  </div>` : ''}
+                </aside>
+              </div>
+            </div>
+          </div>`;
+      } catch(e) {
+        page.innerHTML = '<p class="mono" style="padding:120px 40px;color:var(--muted)">Erreur de chargement.</p>';
+      }
+    }
+
     const nav = document.getElementById('nav');
-    window.addEventListener('scroll', () => {
-      nav.classList.toggle('scrolled', window.scrollY > 20);
-    }, { passive: true });
+    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 20), { passive: true });
+
+    loadArticle();
   </script>
 </body>
 </html>

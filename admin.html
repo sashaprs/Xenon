@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Xenon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/admin.css" />
+</head>
+<body>
+
+  <!-- Login screen -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-box">
+      <div class="login-logo">XENON</div>
+      <p class="login-sub mono">Interface administrateur</p>
+      <form id="loginForm">
+        <div class="field">
+          <label class="field-label mono">Mot de passe</label>
+          <input type="password" id="loginPassword" class="field-input" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div id="loginError" class="login-error mono" style="display:none">Mot de passe incorrect.</div>
+        <button type="submit" class="btn-primary full">Connexion</button>
+      </form>
+      <p class="login-hint mono">Mot de passe par défaut : <strong>xenon2024</strong></p>
+    </div>
+  </div>
+
+  <!-- Admin app -->
+  <div class="admin-app" id="adminApp" style="display:none">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">XENON <span class="mono">admin</span></div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-item active" data-view="articles">
+          <span class="sidebar-icon">◈</span> Articles
+        </button>
+        <button class="sidebar-item" data-view="portfolio">
+          <span class="sidebar-icon">◈</span> Portfolio
+        </button>
+        <button class="sidebar-item" data-view="settings">
+          <span class="sidebar-icon">◈</span> Paramètres
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" class="sidebar-preview">Voir le site →</a>
+        <button class="sidebar-logout" id="logoutBtn">Déconnexion</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+
+      <!-- Toast -->
+      <div class="toast" id="toast"></div>
+
+      <!-- ── Articles view ── -->
+      <div class="view active" id="view-articles">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Articles</h1>
+            <p class="view-sub mono" id="articlesCount">—</p>
+          </div>
+          <button class="btn-primary" id="newArticleBtn">+ Nouvel article</button>
+        </div>
+        <div id="articlesList" class="articles-list"></div>
+      </div>
+
+      <!-- ── Article form view ── -->
+      <div class="view" id="view-article-form">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title" id="formTitle">Nouvel article</h1>
+            <button class="back-btn" id="backToList">← Retour aux articles</button>
+          </div>
+          <div class="form-actions">
+            <button class="btn-ghost" id="deleteArticleBtn" style="display:none;color:var(--negative);border-color:var(--negative)">Supprimer</button>
+            <button class="btn-primary" id="saveArticleBtn">Sauvegarder &amp; publier</button>
+          </div>
+        </div>
+
+        <form id="articleForm" class="form-grid">
+          <div class="form-col">
+            <div class="field">
+              <label class="field-label mono">Titre *</label>
+              <input type="text" id="aTitle" class="field-input" placeholder="Titre de l'article" required />
+            </div>
+            <div class="field">
+              <label class="field-label mono">Sous-titre / accroche</label>
+              <input type="text" id="aSubtitle" class="field-input" placeholder="Phrase d'accroche affichée en intro" />
+            </div>
+            <div class="field">
+              <label class="field-label mono">Extrait *</label>
+              <textarea id="aExcerpt" class="field-input field-textarea" rows="3" placeholder="Résumé affiché sur la page d'accueil"></textarea>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label mono">Secteur *</label>
+                <input type="text" id="aSector" class="field-input" placeholder="ex: Marchés, Tech…" required />
+              </div>
+              <div class="field">
+                <label class="field-label mono">Date</label>
+                <input type="text" id="aDate" class="field-input" placeholder="ex: Avr 2025" />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label mono">Image</label>
+              <div class="image-upload-area" id="imageUploadArea">
+                <div class="image-preview" id="imagePreview" style="display:none">
+                  <img id="imagePreviewImg" src="" alt="Preview" />
+                  <button type="button" class="image-remove" id="removeImage">✕</button>
+                </div>
+                <div class="image-placeholder" id="imagePlaceholder">
+                  <span class="mono">Glisser une image ou</span>
+                  <label class="btn-ghost small" for="imageFile">Choisir un fichier</label>
+                  <input type="file" id="imageFile" accept="image/*" style="display:none" />
+                  <div class="field-or mono">— ou —</div>
+                  <input type="url" id="imageUrl" class="field-input" placeholder="https://… URL de l'image" />
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label class="checkbox-label">
+                <input type="checkbox" id="aFeatured" />
+                <span>Article mis en avant (grande carte)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-col">
+            <div class="field field-full">
+              <label class="field-label mono">Contenu *</label>
+              <div class="content-help mono">
+                ## Titre de section &nbsp;|&nbsp; &gt; Citation | Auteur &nbsp;|&nbsp; [image: URL | Légende]
+              </div>
+              <textarea id="aContent" class="field-input field-textarea content-editor" rows="28" placeholder="Écrivez le contenu de votre article ici…&#10;&#10;## Titre de section&#10;&#10;Votre paragraphe ici.&#10;&#10;&gt; Citation mémorable | Nom de la source&#10;&#10;[image: https://example.com/img.jpg | Légende de l'image]"></textarea>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- ── Portfolio view ── -->
+      <div class="view" id="view-portfolio">
+        <div class="view-header">
+          <h1 class="view-title">Portfolio</h1>
+          <button class="btn-primary" id="savePortfolioBtn">Sauvegarder &amp; publier</button>
+        </div>
+
+        <div class="portfolio-tabs">
+          <button class="ptab active" data-ptab="kpis">KPIs</button>
+          <button class="ptab" data-ptab="holdings">Holdings</button>
+          <button class="ptab" data-ptab="allocation">Allocation</button>
+        </div>
+
+        <!-- KPIs -->
+        <div class="ptab-panel active" id="ptab-kpis">
+          <div class="kpis-grid">
+            <div class="field"><label class="field-label mono">Rendement YTD</label><input type="text" id="kYtd" class="field-input" placeholder="+18.4%" /><label class="checkbox-label small"><input type="checkbox" id="kYtdPos" checked /><span>Positif</span></label></div>
+            <div class="field"><label class="field-label mono">Rendement 1 an</label><input type="text" id="kOneYear" class="field-input" placeholder="+34.2%" /><label class="checkbox-label small"><input type="checkbox" id="kOneYearPos" checked /><span>Positif</span></label></div>
+            <div class="field"><label class="field-label mono">Drawdown max</label><input type="text" id="kDrawdown" class="field-input" placeholder="−8.1%" /><label class="checkbox-label small"><input type="checkbox" id="kDrawdownPos" /><span>Positif</span></label></div>
+            <div class="field"><label class="field-label mono">Sharpe ratio</label><input type="text" id="kSharpe" class="field-input" placeholder="1.87" /><label class="checkbox-label small"><input type="checkbox" id="kSharpeNeutral" checked /><span>Neutre (pas de couleur)</span></label></div>
+            <div class="field"><label class="field-label mono">Volatilité ann.</label><input type="text" id="kVol" class="field-input" placeholder="12.3%" /><label class="checkbox-label small"><input type="checkbox" id="kVolNeutral" checked /><span>Neutre</span></label></div>
+            <div class="field"><label class="field-label mono">Alpha vs S&P500</label><input type="text" id="kAlpha" class="field-input" placeholder="+9.2%" /><label class="checkbox-label small"><input type="checkbox" id="kAlphaPos" checked /><span>Positif</span></label></div>
+          </div>
+        </div>
+
+        <!-- Holdings -->
+        <div class="ptab-panel" id="ptab-holdings">
+          <button class="btn-ghost" id="addHoldingBtn" style="margin-bottom:16px">+ Ajouter une ligne</button>
+          <div class="table-wrapper">
+            <table class="admin-table" id="holdingsAdminTable">
+              <thead>
+                <tr>
+                  <th>Nom</th><th>Ticker</th><th>Secteur</th><th>Poids</th>
+                  <th>Prix entrée</th><th>Prix actuel</th><th>P&L</th><th>P&L %</th><th>+/-</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="holdingsAdminBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Allocation -->
+        <div class="ptab-panel" id="ptab-allocation">
+          <div class="alloc-section">
+            <h3 class="alloc-title mono">Par classe d'actifs</h3>
+            <div id="allocAsset" class="alloc-list"></div>
+            <button class="btn-ghost small" id="addAllocAsset">+ Ajouter</button>
+          </div>
+          <div class="alloc-section">
+            <h3 class="alloc-title mono">Exposition géographique</h3>
+            <div id="allocGeo" class="alloc-list"></div>
+            <button class="btn-ghost small" id="addAllocGeo">+ Ajouter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Settings view ── -->
+      <div class="view" id="view-settings">
+        <div class="view-header">
+          <h1 class="view-title">Paramètres</h1>
+        </div>
+
+        <div class="settings-sections">
+          <div class="settings-card">
+            <h3 class="settings-title mono">Token GitHub</h3>
+            <p class="settings-desc">Nécessaire pour publier les modifications sur le site. Créez un token sur <strong>github.com → Settings → Developer settings → Personal access tokens</strong> avec la permission <code class="mono">Contents: Read &amp; Write</code> sur le repo <code class="mono">sashaprs/Xenon</code>.</p>
+            <div class="field">
+              <label class="field-label mono">Personal Access Token</label>
+              <input type="password" id="ghToken" class="field-input" placeholder="github_pat_…" />
+            </div>
+            <button class="btn-primary" id="saveTokenBtn">Enregistrer le token</button>
+            <span class="token-status mono" id="tokenStatus"></span>
+          </div>
+
+          <div class="settings-card">
+            <h3 class="settings-title mono">Mot de passe admin</h3>
+            <div class="field">
+              <label class="field-label mono">Nouveau mot de passe</label>
+              <input type="password" id="newPassword" class="field-input" placeholder="Nouveau mot de passe" />
+            </div>
+            <div class="field">
+              <label class="field-label mono">Confirmer</label>
+              <input type="password" id="confirmPassword" class="field-input" placeholder="Confirmer le mot de passe" />
+            </div>
+            <button class="btn-primary" id="changePasswordBtn">Changer le mot de passe</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>

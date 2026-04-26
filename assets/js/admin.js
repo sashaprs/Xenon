@@ -1,0 +1,428 @@
+/* ─── Constants ────────────────────────────────────────────────── */
+const REPO   = 'sashaprs/Xenon';
+const BRANCH = 'main';
+const DEFAULT_PASS_HASH = '7f3b2e1a9c4d6f8e0b2a5c7d9e1f3b5a7c9d0e2f4a6b8c0d2e4f6a8b0c2d4e6'; // xenon2024
+
+/* ─── State ────────────────────────────────────────────────────── */
+let state = { articles: [], portfolio: {}, editingId: null };
+
+/* ─── Utils ────────────────────────────────────────────────────── */
+async function sha256(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function toast(msg, type = 'success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `toast visible ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('visible'), 3200);
+}
+
+function $(id) { return document.getElementById(id); }
+function setView(v) {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v)?.classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.toggle('active', el.dataset.view === v));
+}
+
+/* ─── GitHub API ───────────────────────────────────────────────── */
+function getToken() { return localStorage.getItem('gh_token') || ''; }
+
+async function ghGet(path) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}`, {
+    headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/vnd.github.v3+json' }
+  });
+  if (!r.ok) throw new Error(`GitHub GET failed: ${r.status}`);
+  return r.json();
+}
+
+async function ghCommit(path, content, message) {
+  let sha = '';
+  try { const f = await ghGet(path); sha = f.sha; } catch {}
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(content, null, 2))));
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+    method: 'PUT',
+    headers: { Authorization: `Bearer ${getToken()}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, content: encoded, sha, branch: BRANCH })
+  });
+  if (!r.ok) {
+    const err = await r.json();
+    throw new Error(err.message || `GitHub commit failed: ${r.status}`);
+  }
+  return r.json();
+}
+
+async function loadRemoteData() {
+  try {
+    const [af, pf] = await Promise.all([ghGet('data/articles.json'), ghGet('data/portfolio.json')]);
+    state.articles = JSON.parse(atob(af.content));
+    state.portfolio = JSON.parse(atob(pf.content));
+  } catch {
+    /* fallback to local fetch */
+    const [a, p] = await Promise.all([fetch('data/articles.json').then(r=>r.json()), fetch('data/portfolio.json').then(r=>r.json())]);
+    state.articles = a;
+    state.portfolio = p;
+  }
+}
+
+/* ─── Auth ─────────────────────────────────────────────────────── */
+async function checkAuth() {
+  const stored = localStorage.getItem('pw_hash') || DEFAULT_PASS_HASH;
+  const hash = await sha256('xenon2024');
+  // init default hash
+  if (!localStorage.getItem('pw_hash')) localStorage.setItem('pw_hash', hash);
+
+  if (localStorage.getItem('admin_session') === '1') {
+    showApp();
+  } else {
+    $('loginScreen').style.display = 'flex';
+    $('adminApp').style.display = 'none';
+  }
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pw = $('loginPassword').value;
+  const hash = await sha256(pw);
+  const stored = localStorage.getItem('pw_hash') || await sha256('xenon2024');
+  if (hash === stored) {
+    localStorage.setItem('admin_session', '1');
+    showApp();
+  } else {
+    $('loginError').style.display = 'block';
+  }
+});
+
+$('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem('admin_session');
+  location.reload();
+});
+
+async function showApp() {
+  $('loginScreen').style.display = 'none';
+  $('adminApp').style.display = 'flex';
+  await loadRemoteData();
+  renderArticlesList();
+  loadPortfolioForm();
+  loadSettings();
+}
+
+/* ─── Sidebar navigation ───────────────────────────────────────── */
+document.querySelectorAll('.sidebar-item').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const v = btn.dataset.view;
+    setView(v);
+    document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+/* ─── Articles list ────────────────────────────────────────────── */
+function renderArticlesList() {
+  const list = $('articlesList');
+  $('articlesCount').textContent = `${state.articles.length} article${state.articles.length > 1 ? 's' : ''}`;
+  if (!state.articles.length) { list.innerHTML = '<p class="mono" style="color:var(--muted);padding:20px 0">Aucun article. Créez-en un.</p>'; return; }
+  list.innerHTML = state.articles.map(a => `
+    <div class="article-row">
+      <div class="article-row-thumb">
+        ${a.image ? `<img src="${a.image}" alt="" />` : ''}
+      </div>
+      <div class="article-row-info">
+        <div class="article-row-title">${a.title}</div>
+        <div class="article-row-meta">${a.sector} · ${a.date}</div>
+      </div>
+      ${a.featured ? '<span class="article-row-featured mono">★ Featured</span>' : ''}
+      <button class="article-row-edit" data-id="${a.id}">Modifier</button>
+    </div>`).join('');
+  list.querySelectorAll('[data-id]').forEach(btn => {
+    btn.addEventListener('click', () => openArticleForm(parseInt(btn.dataset.id)));
+  });
+}
+
+$('newArticleBtn').addEventListener('click', () => openArticleForm(null));
+$('backToList').addEventListener('click', () => { setView('articles'); $('sidebar-item[data-view="articles"]'); document.querySelector('[data-view="articles"]').classList.add('active'); });
+
+function openArticleForm(id) {
+  state.editingId = id;
+  $('formTitle').textContent = id ? 'Modifier l\'article' : 'Nouvel article';
+  $('deleteArticleBtn').style.display = id ? 'inline-flex' : 'none';
+  setView('article-form');
+
+  // Reset
+  $('aTitle').value = '';
+  $('aSubtitle').value = '';
+  $('aExcerpt').value = '';
+  $('aSector').value = '';
+  $('aDate').value = '';
+  $('aContent').value = '';
+  $('aFeatured').checked = false;
+  $('imageUrl').value = '';
+  setImagePreview('');
+
+  if (id) {
+    const a = state.articles.find(x => x.id === id);
+    if (!a) return;
+    $('aTitle').value = a.title;
+    $('aSubtitle').value = a.subtitle || '';
+    $('aExcerpt').value = a.excerpt;
+    $('aSector').value = a.sector;
+    $('aDate').value = a.date;
+    $('aContent').value = a.content;
+    $('aFeatured').checked = a.featured;
+    if (a.image) { $('imageUrl').value = a.image; setImagePreview(a.image); }
+  }
+}
+
+/* image preview */
+function setImagePreview(src) {
+  if (src) {
+    $('imagePreviewImg').src = src;
+    $('imagePreview').style.display = 'block';
+    $('imagePlaceholder').style.display = 'none';
+  } else {
+    $('imagePreview').style.display = 'none';
+    $('imagePlaceholder').style.display = 'flex';
+  }
+}
+
+$('imageUrl').addEventListener('input', e => setImagePreview(e.target.value));
+$('removeImage').addEventListener('click', () => { $('imageUrl').value = ''; $('imageFile').value = ''; setImagePreview(''); });
+
+$('imageFile').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 1024 * 1024) { toast('Image trop grande (max 1MB). Utilisez une URL.', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => { $('imageUrl').value = ev.target.result; setImagePreview(ev.target.result); };
+  reader.readAsDataURL(file);
+});
+
+const dropArea = $('imageUploadArea');
+dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.style.borderColor = 'var(--accent)'; });
+dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = ''; });
+dropArea.addEventListener('drop', e => {
+  e.preventDefault(); dropArea.style.borderColor = '';
+  const file = e.dataTransfer.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  if (file.size > 1024 * 1024) { toast('Image trop grande (max 1MB). Utilisez une URL.', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => { $('imageUrl').value = ev.target.result; setImagePreview(ev.target.result); };
+  reader.readAsDataURL(file);
+});
+
+/* save article */
+$('saveArticleBtn').addEventListener('click', async () => {
+  const title = $('aTitle').value.trim();
+  const excerpt = $('aExcerpt').value.trim();
+  const sector = $('aSector').value.trim();
+  const content = $('aContent').value.trim();
+  if (!title || !excerpt || !sector || !content) { toast('Remplissez les champs obligatoires (*)', 'error'); return; }
+
+  const article = {
+    id: state.editingId || (Math.max(0, ...state.articles.map(a => a.id)) + 1),
+    featured: $('aFeatured').checked,
+    title, subtitle: $('aSubtitle').value.trim(),
+    excerpt, sector,
+    date: $('aDate').value.trim() || new Date().toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
+    image: $('imageUrl').value.trim(), content,
+  };
+
+  if (state.editingId) {
+    const idx = state.articles.findIndex(a => a.id === state.editingId);
+    state.articles[idx] = article;
+  } else {
+    state.articles.unshift(article);
+  }
+
+  $('saveArticleBtn').textContent = 'Publication…';
+  $('saveArticleBtn').disabled = true;
+  try {
+    await ghCommit('data/articles.json', state.articles, `${state.editingId ? 'Update' : 'Add'} article: ${title}`);
+    toast('Article publié ! Vercel déploie en ~30s.', 'success');
+    renderArticlesList();
+    setView('articles');
+    document.querySelector('[data-view="articles"]').classList.add('active');
+  } catch (err) {
+    toast('Erreur GitHub : ' + err.message, 'error');
+  } finally {
+    $('saveArticleBtn').textContent = 'Sauvegarder & publier';
+    $('saveArticleBtn').disabled = false;
+  }
+});
+
+/* delete article */
+$('deleteArticleBtn').addEventListener('click', async () => {
+  if (!confirm('Supprimer cet article ?')) return;
+  state.articles = state.articles.filter(a => a.id !== state.editingId);
+  try {
+    await ghCommit('data/articles.json', state.articles, 'Delete article');
+    toast('Article supprimé.', 'success');
+    renderArticlesList();
+    setView('articles');
+    document.querySelector('[data-view="articles"]').classList.add('active');
+  } catch (err) {
+    toast('Erreur GitHub : ' + err.message, 'error');
+  }
+});
+
+/* ─── Portfolio form ───────────────────────────────────────────── */
+document.querySelectorAll('.ptab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.ptab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    $('ptab-' + tab.dataset.ptab)?.classList.add('active');
+  });
+});
+
+function loadPortfolioForm() {
+  const p = state.portfolio;
+  if (!p.kpis) return;
+  $('kYtd').value = p.kpis.ytd || '';
+  $('kYtdPos').checked = p.kpis.ytdPositive !== false;
+  $('kOneYear').value = p.kpis.oneYear || '';
+  $('kOneYearPos').checked = p.kpis.oneYearPositive !== false;
+  $('kDrawdown').value = p.kpis.maxDrawdown || '';
+  $('kDrawdownPos').checked = !!p.kpis.maxDrawdownPositive;
+  $('kSharpe').value = p.kpis.sharpe || '';
+  $('kSharpeNeutral').checked = p.kpis.sharpePositive === null || p.kpis.sharpePositive === undefined;
+  $('kVol').value = p.kpis.volatility || '';
+  $('kVolNeutral').checked = p.kpis.volatilityPositive === null || p.kpis.volatilityPositive === undefined;
+  $('kAlpha').value = p.kpis.alpha || '';
+  $('kAlphaPos').checked = p.kpis.alphaPositive !== false;
+  renderHoldingsAdmin(p.holdings || []);
+  renderAllocAdmin('allocAsset', p.allocationByAsset || []);
+  renderAllocAdmin('allocGeo', p.allocationByGeo || []);
+}
+
+/* holdings admin */
+function renderHoldingsAdmin(holdings) {
+  const tbody = $('holdingsAdminBody');
+  tbody.innerHTML = holdings.map((h, i) => `
+    <tr data-i="${i}">
+      <td><input value="${h.name}" placeholder="Nom" /></td>
+      <td><input value="${h.ticker}" placeholder="TICK" /></td>
+      <td><input value="${h.sector}" placeholder="Secteur" /></td>
+      <td><input value="${h.weight}" placeholder="14.2%" /></td>
+      <td><input value="${h.entryPrice}" placeholder="$100" /></td>
+      <td><input value="${h.currentPrice}" placeholder="$120" /></td>
+      <td><input value="${h.pnl}" placeholder="+$20" /></td>
+      <td><input value="${h.pnlPct}" placeholder="+20%" /></td>
+      <td>
+        <select>
+          <option value="true" ${h.positive ? 'selected' : ''}>↑</option>
+          <option value="false" ${!h.positive ? 'selected' : ''}>↓</option>
+        </select>
+      </td>
+      <td><button class="delete-row" data-i="${i}">✕</button></td>
+    </tr>`).join('');
+  tbody.querySelectorAll('.delete-row').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const holdings = collectHoldings();
+      holdings.splice(parseInt(btn.dataset.i), 1);
+      renderHoldingsAdmin(holdings);
+    });
+  });
+}
+
+function collectHoldings() {
+  return Array.from($('holdingsAdminBody').querySelectorAll('tr')).map(tr => {
+    const inputs = tr.querySelectorAll('input');
+    const sel = tr.querySelector('select');
+    return { name: inputs[0].value, ticker: inputs[1].value, sector: inputs[2].value, weight: inputs[3].value, entryPrice: inputs[4].value, currentPrice: inputs[5].value, pnl: inputs[6].value, pnlPct: inputs[7].value, positive: sel.value === 'true' };
+  });
+}
+
+$('addHoldingBtn').addEventListener('click', () => {
+  const h = collectHoldings();
+  h.push({ name: '', ticker: '', sector: '', weight: '', entryPrice: '', currentPrice: '', pnl: '', pnlPct: '', positive: true });
+  renderHoldingsAdmin(h);
+});
+
+/* allocation admin */
+function renderAllocAdmin(containerId, items) {
+  const c = $(containerId);
+  c.innerHTML = items.map((item, i) => `
+    <div class="alloc-row" data-i="${i}">
+      <input type="text" class="field-input" value="${item.label}" placeholder="Libellé" style="flex:1" />
+      <input type="number" class="field-input" value="${item.value}" placeholder="%" min="0" max="100" style="width:80px" />
+      <button class="alloc-remove" data-c="${containerId}" data-i="${i}">✕</button>
+    </div>`).join('');
+  c.querySelectorAll('.alloc-remove').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const items = collectAlloc(btn.dataset.c);
+      items.splice(parseInt(btn.dataset.i), 1);
+      renderAllocAdmin(btn.dataset.c, items);
+    });
+  });
+}
+
+function collectAlloc(containerId) {
+  return Array.from($(containerId).querySelectorAll('.alloc-row')).map(row => {
+    const inputs = row.querySelectorAll('input');
+    return { label: inputs[0].value, value: parseFloat(inputs[1].value) || 0 };
+  });
+}
+
+$('addAllocAsset').addEventListener('click', () => { const items = collectAlloc('allocAsset'); items.push({ label: '', value: 0 }); renderAllocAdmin('allocAsset', items); });
+$('addAllocGeo').addEventListener('click', () => { const items = collectAlloc('allocGeo'); items.push({ label: '', value: 0 }); renderAllocAdmin('allocGeo', items); });
+
+$('savePortfolioBtn').addEventListener('click', async () => {
+  const p = state.portfolio;
+  p.kpis = {
+    ytd: $('kYtd').value, ytdPositive: $('kYtdPos').checked,
+    oneYear: $('kOneYear').value, oneYearPositive: $('kOneYearPos').checked,
+    maxDrawdown: $('kDrawdown').value, maxDrawdownPositive: $('kDrawdownPos').checked,
+    sharpe: $('kSharpe').value, sharpePositive: $('kSharpeNeutral').checked ? null : true,
+    volatility: $('kVol').value, volatilityPositive: $('kVolNeutral').checked ? null : true,
+    alpha: $('kAlpha').value, alphaPositive: $('kAlphaPos').checked,
+  };
+  p.holdings = collectHoldings();
+  p.allocationByAsset = collectAlloc('allocAsset');
+  p.allocationByGeo = collectAlloc('allocGeo');
+
+  $('savePortfolioBtn').textContent = 'Publication…';
+  $('savePortfolioBtn').disabled = true;
+  try {
+    await ghCommit('data/portfolio.json', p, 'Update portfolio data');
+    toast('Portfolio publié ! Vercel déploie en ~30s.', 'success');
+  } catch (err) {
+    toast('Erreur GitHub : ' + err.message, 'error');
+  } finally {
+    $('savePortfolioBtn').textContent = 'Sauvegarder & publier';
+    $('savePortfolioBtn').disabled = false;
+  }
+});
+
+/* ─── Settings ─────────────────────────────────────────────────── */
+function loadSettings() {
+  const token = localStorage.getItem('gh_token') || '';
+  $('ghToken').value = token ? '••••••••••••••••' : '';
+  $('tokenStatus').textContent = token ? '✓ Token enregistré' : '';
+}
+
+$('saveTokenBtn').addEventListener('click', () => {
+  const val = $('ghToken').value.trim();
+  if (!val || val.startsWith('•')) { toast('Entrez un nouveau token', 'error'); return; }
+  localStorage.setItem('gh_token', val);
+  $('ghToken').value = '••••••••••••••••';
+  $('tokenStatus').textContent = '✓ Token enregistré';
+  toast('Token enregistré.', 'success');
+});
+
+$('changePasswordBtn').addEventListener('click', async () => {
+  const np = $('newPassword').value;
+  const cp = $('confirmPassword').value;
+  if (!np) { toast('Entrez un mot de passe', 'error'); return; }
+  if (np !== cp) { toast('Les mots de passe ne correspondent pas', 'error'); return; }
+  const hash = await sha256(np);
+  localStorage.setItem('pw_hash', hash);
+  $('newPassword').value = '';
+  $('confirmPassword').value = '';
+  toast('Mot de passe modifié.', 'success');
+});
+
+/* ─── Boot ─────────────────────────────────────────────────────── */
+checkAuth();
