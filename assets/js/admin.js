@@ -465,16 +465,101 @@ $('savePortfolioBtn').addEventListener('click', async () => {
 });
 
 /* ─── À propos ─────────────────────────────────────────────────── */
-function setAbImagePreview(src) {
-  if (src) {
-    $('abImagePreviewImg').src = src;
-    $('abImagePreview').style.display = 'block';
-    $('abImagePlaceholder').style.display = 'none';
-  } else {
-    $('abImagePreview').style.display = 'none';
-    $('abImagePlaceholder').style.display = 'flex';
+let abMode = 'portrait';
+let abPosX = 50, abPosY = 20;
+let abDragging = false, abDragStartX, abDragStartY, abDragStartPosX, abDragStartPosY;
+let abStoredUrl = '';
+
+function setAbMode(mode) {
+  abMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  const c = $('abReposContainer');
+  if (c) { c.classList.toggle('portrait', mode === 'portrait'); c.classList.toggle('landscape', mode === 'landscape'); }
+}
+
+function updateAbPos(x, y) {
+  abPosX = Math.max(0, Math.min(100, x));
+  abPosY = Math.max(0, Math.min(100, y));
+  const img = $('abReposImg');
+  if (img) img.style.objectPosition = `${abPosX}% ${abPosY}%`;
+  $('abPosDisplay').textContent = `${Math.round(abPosX)} · ${Math.round(abPosY)}`;
+}
+
+function showAbRepos(src) {
+  const img = $('abReposImg');
+  img.src = src;
+  img.style.objectPosition = `${abPosX}% ${abPosY}%`;
+  $('abUploadField').style.display = 'none';
+  $('abReposField').style.display = 'block';
+}
+
+function showAbUpload() {
+  $('abUploadField').style.display = 'block';
+  $('abReposField').style.display = 'none';
+  abStoredUrl = '';
+}
+
+async function handleAbFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const blobUrl = URL.createObjectURL(file);
+  showAbRepos(blobUrl);
+  abStoredUrl = '';
+  toast('Upload en cours…', 'info');
+  try {
+    const path = await uploadImageToGitHub(file);
+    abStoredUrl = path;
+    toast('Photo uploadée.', 'success');
+  } catch (err) {
+    URL.revokeObjectURL(blobUrl);
+    toast('Erreur upload : ' + err.message, 'error');
+    showAbUpload();
   }
 }
+
+// Mode buttons
+document.querySelectorAll('.mode-btn').forEach(btn => btn.addEventListener('click', () => setAbMode(btn.dataset.mode)));
+
+// Change photo
+$('abChangePhoto').addEventListener('click', showAbUpload);
+
+// URL input
+$('abImageUrl').addEventListener('blur', e => {
+  const v = e.target.value.trim();
+  if (v) { abStoredUrl = v; showAbRepos(v); }
+});
+
+// File input
+$('abImageFile').addEventListener('change', e => handleAbFile(e.target.files[0]));
+
+// Drop zone
+const abDropZone = $('abDropZone');
+abDropZone.addEventListener('dragover', e => { e.preventDefault(); abDropZone.style.borderColor = 'var(--accent)'; });
+abDropZone.addEventListener('dragleave', () => { abDropZone.style.borderColor = ''; });
+abDropZone.addEventListener('drop', e => { e.preventDefault(); abDropZone.style.borderColor = ''; handleAbFile(e.dataTransfer.files[0]); });
+
+// Drag-to-reposition
+const reposEl = $('abReposContainer');
+
+function abDragStart(cx, cy) {
+  abDragging = true;
+  abDragStartX = cx; abDragStartY = cy;
+  abDragStartPosX = abPosX; abDragStartPosY = abPosY;
+}
+function abDragMove(cx, cy) {
+  if (!abDragging) return;
+  const rect = reposEl.getBoundingClientRect();
+  const dx = (cx - abDragStartX) / rect.width * 100;
+  const dy = (cy - abDragStartY) / rect.height * 100;
+  updateAbPos(abDragStartPosX - dx, abDragStartPosY - dy);
+}
+
+reposEl.addEventListener('mousedown', e => { abDragStart(e.clientX, e.clientY); e.preventDefault(); });
+document.addEventListener('mousemove', e => abDragMove(e.clientX, e.clientY));
+document.addEventListener('mouseup', () => { abDragging = false; });
+
+reposEl.addEventListener('touchstart', e => { abDragStart(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+document.addEventListener('touchmove', e => { if (abDragging) { abDragMove(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
+document.addEventListener('touchend', () => { abDragging = false; });
 
 async function loadAboutForm() {
   try {
@@ -483,63 +568,16 @@ async function loadAboutForm() {
     $('abName').value = ab.name || '';
     $('abRole').value = ab.role || '';
     $('abText').value = ab.text || '';
-    if (ab.photo) { $('abImageUrl').value = ab.photo; setAbImagePreview(ab.photo); }
-  } catch {
-    /* file may not exist yet — leave form empty */
-  }
+    if (ab.mode) setAbMode(ab.mode);
+    if (ab.posX !== undefined) abPosX = ab.posX;
+    if (ab.posY !== undefined) abPosY = ab.posY;
+    if (ab.photo) { abStoredUrl = ab.photo; showAbRepos(ab.photo); updateAbPos(abPosX, abPosY); }
+  } catch { /* file may not exist yet */ }
 }
 
-$('abImageUrl').addEventListener('input', e => setAbImagePreview(e.target.value));
-$('abRemoveImage').addEventListener('click', () => { $('abImageUrl').value = ''; $('abImageFile').value = ''; setAbImagePreview(''); });
-
-$('abImageFile').addEventListener('change', async e => {
-  const file = e.target.files[0];
-  if (!file || !file.type.startsWith('image/')) return;
-  const blobUrl = URL.createObjectURL(file);
-  setAbImagePreview(blobUrl);
-  $('abImageUrl').value = '';
-  toast('Upload en cours…', 'info');
-  try {
-    const path = await uploadImageToGitHub(file);
-    $('abImageUrl').value = path;
-    toast('Photo uploadée.', 'success');
-  } catch (err) {
-    URL.revokeObjectURL(blobUrl);
-    toast('Erreur upload : ' + err.message, 'error');
-    setAbImagePreview('');
-  }
-});
-
-const abDropArea = $('abImageUploadArea');
-abDropArea.addEventListener('dragover', e => { e.preventDefault(); abDropArea.style.borderColor = 'var(--accent)'; });
-abDropArea.addEventListener('dragleave', () => { abDropArea.style.borderColor = ''; });
-abDropArea.addEventListener('drop', async e => {
-  e.preventDefault();
-  abDropArea.style.borderColor = '';
-  const file = e.dataTransfer.files[0];
-  if (!file || !file.type.startsWith('image/')) return;
-  const blobUrl = URL.createObjectURL(file);
-  setAbImagePreview(blobUrl);
-  $('abImageUrl').value = '';
-  toast('Upload en cours…', 'info');
-  try {
-    const path = await uploadImageToGitHub(file);
-    $('abImageUrl').value = path;
-    toast('Photo uploadée.', 'success');
-  } catch (err) {
-    URL.revokeObjectURL(blobUrl);
-    toast('Erreur upload : ' + err.message, 'error');
-    setAbImagePreview('');
-  }
-});
-
 $('saveAboutBtn').addEventListener('click', async () => {
-  const about = {
-    photo: $('abImageUrl').value.trim(),
-    name: $('abName').value.trim(),
-    role: $('abRole').value.trim(),
-    text: $('abText').value.trim(),
-  };
+  const photo = abStoredUrl || $('abImageUrl').value.trim();
+  const about = { photo, mode: abMode, posX: Math.round(abPosX), posY: Math.round(abPosY), name: $('abName').value.trim(), role: $('abRole').value.trim(), text: $('abText').value.trim() };
   $('saveAboutBtn').textContent = 'Publication…';
   $('saveAboutBtn').disabled = true;
   try {

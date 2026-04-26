@@ -206,48 +206,77 @@
         <div class="view-header">
           <div>
             <h1 class="view-title">À propos</h1>
-            <p class="view-sub mono">Texte et photo affichés sur la page d'accueil</p>
+            <p class="view-sub mono">Photo + texte affichés sur la page d'accueil</p>
           </div>
           <button class="btn-primary" id="saveAboutBtn">Sauvegarder &amp; publier</button>
         </div>
 
-        <div class="settings-sections">
-          <div class="settings-card">
-            <div class="form-grid">
-              <div class="form-col">
-                <div class="field">
-                  <label class="field-label mono">Nom</label>
-                  <input type="text" id="abName" class="field-input" placeholder="Votre nom" />
-                </div>
-                <div class="field">
-                  <label class="field-label mono">Rôle / Titre</label>
-                  <input type="text" id="abRole" class="field-input" placeholder="ex: Analyste & Investisseur" />
-                </div>
-                <div class="field">
-                  <label class="field-label mono">Photo</label>
-                  <div class="image-upload-area" id="abImageUploadArea">
-                    <div class="image-preview" id="abImagePreview" style="display:none">
-                      <img id="abImagePreviewImg" src="" alt="" />
-                      <button type="button" class="image-remove" id="abRemoveImage">✕</button>
-                    </div>
-                    <div class="image-placeholder" id="abImagePlaceholder">
-                      <span class="mono">Glisser une image ou</span>
-                      <label class="btn-ghost small" for="abImageFile">Choisir un fichier</label>
-                      <input type="file" id="abImageFile" accept="image/*" style="display:none" />
-                      <div class="field-or mono">— ou —</div>
-                      <input type="url" id="abImageUrl" class="field-input" placeholder="https://… URL de la photo" />
-                    </div>
-                  </div>
-                </div>
+        <div class="about-editor">
+
+          <!-- ─ Left col ─ -->
+          <div class="about-editor-left">
+
+            <div class="field">
+              <label class="field-label mono">Mode d'affichage</label>
+              <div class="mode-selector">
+                <button type="button" class="mode-btn active" data-mode="portrait">
+                  <div class="mode-icon-box portrait"></div>
+                  Portrait
+                </button>
+                <button type="button" class="mode-btn" data-mode="landscape">
+                  <div class="mode-icon-box landscape"></div>
+                  Paysage
+                </button>
               </div>
-              <div class="form-col">
-                <div class="field field-full">
-                  <label class="field-label mono">Texte de présentation</label>
-                  <textarea id="abText" class="field-input field-textarea" rows="16" placeholder="Votre présentation ici…"></textarea>
+            </div>
+
+            <!-- Upload zone (shown when no photo) -->
+            <div class="field" id="abUploadField">
+              <label class="field-label mono">Photo</label>
+              <div class="image-upload-area" id="abDropZone">
+                <div class="image-placeholder">
+                  <span class="mono">Glisser une image ou</span>
+                  <label class="btn-ghost small" for="abImageFile">Choisir un fichier</label>
+                  <input type="file" id="abImageFile" accept="image/*" style="display:none" />
+                  <div class="field-or mono">— ou —</div>
+                  <input type="url" id="abImageUrl" class="field-input" placeholder="https://… URL de la photo" />
                 </div>
               </div>
             </div>
+
+            <!-- Repositioning (shown when photo loaded) -->
+            <div class="field" id="abReposField" style="display:none">
+              <label class="field-label mono">Recadrer / Repositionner</label>
+              <div class="repos-container portrait" id="abReposContainer">
+                <img id="abReposImg" src="" alt="" draggable="false" />
+                <div class="repos-grid"></div>
+                <div class="repos-hint mono">↕ ↔ glisser pour recadrer</div>
+              </div>
+              <div class="repos-controls">
+                <button class="btn-ghost small" id="abChangePhoto">↑ Changer la photo</button>
+                <span class="repos-pos" id="abPosDisplay">50 · 50</span>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label mono">Nom</label>
+              <input type="text" id="abName" class="field-input" placeholder="Votre nom" />
+            </div>
+            <div class="field">
+              <label class="field-label mono">Rôle / Titre</label>
+              <input type="text" id="abRole" class="field-input" placeholder="ex: Analyste &amp; Investisseur" />
+            </div>
+
           </div>
+
+          <!-- ─ Right col ─ -->
+          <div class="about-editor-right">
+            <div class="field">
+              <label class="field-label mono">Texte de présentation</label>
+              <textarea id="abText" class="field-input field-textarea" rows="24" placeholder="Votre présentation ici…"></textarea>
+            </div>
+          </div>
+
         </div>
       </div>
 

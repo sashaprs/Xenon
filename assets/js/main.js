@@ -175,19 +175,26 @@ function initAllocationCharts(p) {
 
 /* ─── Render About ─────────────────────────────────────────────── */
 function renderAbout(about) {
+  const layout = document.querySelector('.about-layout');
   const wrap = document.getElementById('aboutPhotoWrap');
-  const name = document.getElementById('aboutName');
-  const role = document.getElementById('aboutRole');
-  const text = document.getElementById('aboutText');
-  if (!wrap) return;
+  if (!wrap || !layout) return;
+
+  layout.classList.toggle('about-layout--landscape', about.mode === 'landscape');
+
+  const posX = about.posX !== undefined ? about.posX : 50;
+  const posY = about.posY !== undefined ? about.posY : 20;
   if (about.photo) {
-    wrap.innerHTML = `<img src="${about.photo}" alt="${about.name}" />`;
+    wrap.innerHTML = `<img src="${about.photo}" alt="${about.name || ''}" style="object-position:${posX}% ${posY}%" />`;
   } else {
     wrap.innerHTML = `<div class="about-photo-empty mono">Photo à venir</div>`;
   }
-  if (name) name.textContent = about.name || '';
-  if (role) role.textContent = about.role || '';
-  if (text) text.textContent = about.text || '';
+
+  const nameEl = document.getElementById('aboutName');
+  const roleEl = document.getElementById('aboutRole');
+  const textEl = document.getElementById('aboutText');
+  if (nameEl) nameEl.textContent = about.name || '';
+  if (roleEl) roleEl.textContent = about.role || '';
+  if (textEl) textEl.textContent = about.text || '';
 }
 
 /* ─── Bootstrap ────────────────────────────────────────────────── */

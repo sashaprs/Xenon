@@ -329,6 +329,91 @@ button { cursor: pointer; font-family: var(--sans); }
 .settings-desc code { font-family: var(--mono); background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 2px; }
 .token-status { font-size: 11px; color: var(--positive); margin-left: 12px; }
 
+/* ─── About editor ─────────────────────────────────────────────── */
+.about-editor {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+.about-editor-left { display: flex; flex-direction: column; gap: 20px; }
+.about-editor-right { display: flex; flex-direction: column; gap: 20px; }
+
+.mode-selector { display: flex; gap: 8px; }
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: all 0.18s;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.mode-btn:hover { border-color: rgba(240,240,240,0.3); color: var(--white); }
+.mode-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(200,255,64,0.05); }
+.mode-icon-box { border: 1.5px solid currentColor; border-radius: 2px; }
+.mode-icon-box.portrait { width: 18px; height: 26px; }
+.mode-icon-box.landscape { width: 26px; height: 18px; }
+
+.repos-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  cursor: grab;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: #000;
+  user-select: none;
+  touch-action: none;
+}
+.repos-container.portrait { height: 460px; }
+.repos-container.landscape { height: 220px; }
+.repos-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  display: block;
+}
+.repos-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px) 0 33.3% / 100% 33.3%,
+    linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px) 33.3% 0 / 33.3% 100%;
+}
+.repos-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.78);
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-size: 9.5px;
+  color: rgba(240,240,240,0.45);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: 0.08em;
+}
+.repos-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.repos-pos { font-size: 10.5px; color: var(--muted); font-family: var(--mono); }
+
 /* ─── Table wrapper ────────────────────────────────────────────── */
 .table-wrapper { overflow-x: auto; }
 
