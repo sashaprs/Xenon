@@ -32,7 +32,8 @@ function getToken() { return localStorage.getItem('gh_token') || ''; }
 
 async function ghGet(path) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&_=${Date.now()}`, {
-    headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/vnd.github.v3+json', 'Cache-Control': 'no-cache' }
+    cache: 'no-store',
+    headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/vnd.github.v3+json' }
   });
   if (!r.ok) throw new Error(`GitHub GET failed: ${r.status}`);
   return r.json();
@@ -74,7 +75,7 @@ async function loadRemoteData() {
 /* ─── Auth ─────────────────────────────────────────────────────── */
 async function fetchRemoteHash() {
   try {
-    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/config.json?_=${Date.now()}`);
+    const r = await fetch(`https://raw.githubusercontent.com/${REPO}/main/data/config.json?_=${Date.now()}`, { cache: 'no-store' });
     if (r.ok) { const c = await r.json(); return c.pwHash || null; }
   } catch {}
   return null;
