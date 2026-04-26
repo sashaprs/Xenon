@@ -11,7 +11,10 @@
     "volatility": "12.3%",
     "volatilityPositive": null,
     "alpha": "+9.2%",
-    "alphaPositive": true
+    "alphaPositive": true,
+    "totalValue": "$19 195 360",
+    "totalPnl": "+$19 133 000",
+    "totalPnlPositive": true
   },
   "performance": {
     "1w": {
@@ -213,9 +216,52 @@
       1.8
     ]
   },
-  "allocationByAsset": [],
-  "allocationByGeo": [],
-  "marketCapBreakdown": [],
+  "allocationByAsset": [
+    {
+      "label": "Tech",
+      "value": 65
+    },
+    {
+      "label": "IA / AI",
+      "value": 16
+    },
+    {
+      "label": "Semi",
+      "value": 8
+    },
+    {
+      "label": "ETF",
+      "value": 6
+    },
+    {
+      "label": "E-comm",
+      "value": 5
+    }
+  ],
+  "allocationByGeo": [
+    {
+      "label": "United States",
+      "value": 92
+    },
+    {
+      "label": "Netherlands",
+      "value": 8
+    }
+  ],
+  "marketCapBreakdown": [
+    {
+      "label": "Mega Cap",
+      "value": 70
+    },
+    {
+      "label": "Large Cap",
+      "value": 24
+    },
+    {
+      "label": "ETF",
+      "value": 6
+    }
+  ],
   "holdings": [
     {
       "name": "Nvidia Corp",
@@ -226,11 +272,11 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 456,
-      "weight": "",
+      "weight": "49.5%",
       "entryPrice": "$50",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
+      "currentPrice": "$208,27",
+      "pnl": "+$72 171,12",
+      "pnlPct": "+316.5%",
       "positive": true
     },
     {
@@ -242,11 +288,11 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 28,
-      "weight": "",
+      "weight": "6.2%",
       "entryPrice": "$280.15",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
+      "currentPrice": "$424,62",
+      "pnl": "+$4 045,16",
+      "pnlPct": "+51.6%",
       "positive": true
     },
     {
@@ -258,11 +304,11 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 53,
-      "weight": "",
+      "weight": "9.5%",
       "entryPrice": "$130.20",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
+      "currentPrice": "$342,32",
+      "pnl": "+$11 242,36",
+      "pnlPct": "+162.9%",
       "positive": true
     },
     {
@@ -274,11 +320,11 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 10,
-      "weight": "",
+      "weight": "7.6%",
       "entryPrice": "€620.00",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
+      "currentPrice": "$1 457,70",
+      "pnl": "+$8 377,00",
+      "pnlPct": "+135.1%",
       "positive": true
     },
     {
@@ -290,11 +336,11 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 39,
-      "weight": "",
+      "weight": "5.4%",
       "entryPrice": "$185.40",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
+      "currentPrice": "$263,99",
+      "pnl": "+$3 065,01",
+      "pnlPct": "+42.4%",
       "positive": true
     },
     {
@@ -306,12 +352,12 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 173,
-      "weight": "",
+      "weight": "5.7%",
       "entryPrice": "$42.10",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
-      "positive": false
+      "currentPrice": "$63,74",
+      "pnl": "+$3 743,72",
+      "pnlPct": "+51.4%",
+      "positive": true
     },
     {
       "name": "Palantir Tech",
@@ -322,28 +368,12 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 217,
-      "weight": "",
+      "weight": "16.2%",
       "entryPrice": "$18.90",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
+      "currentPrice": "$143,09",
+      "pnl": "+$26 949,23",
+      "pnlPct": "+657.1%",
       "positive": true
-    },
-    {
-      "name": "US Treasury 10Y",
-      "ticker": "^TNX",
-      "sector": "Oblig.",
-      "country": "United States",
-      "marketCapCategory": "Bond",
-      "pe": null,
-      "dividendYield": null,
-      "quantity": 126,
-      "weight": "",
-      "entryPrice": "$96.20",
-      "currentPrice": "",
-      "pnl": "",
-      "pnlPct": "",
-      "positive": false
     },
     {
       "name": "2CRSI",
@@ -354,7 +384,7 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 0,
-      "weight": "",
+      "weight": "—",
       "entryPrice": "€23",
       "currentPrice": "",
       "pnl": "",
