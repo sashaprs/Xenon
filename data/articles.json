@@ -11,17 +11,6 @@
     "content": "lkzdlkqc;qjwcpqspokfczoie,fcz\nscknqlcf,lq\ncqkjnckz,sec"
   },
   {
-    "id": 2,
-    "featured": false,
-    "title": "IA générative : infrastructure vs. modèles, où va la valeur ?",
-    "subtitle": "La course aux LLMs masque une opportunité structurelle dans la couche infrastructure.",
-    "excerpt": "La course aux LLMs masque une opportunité structurelle dans la couche infrastructure. Cartographie des acteurs et des marges.",
-    "sector": "Technologie",
-    "date": "Mar 2025",
-    "image": "https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fwww.cape.co%2Fblog%2Fclaude-ai-privacy-policy&ved=0CBYQjRxqFwoTCNiK5Im1ipQDFQAAAAAdAAAAABAG&opi=89978449",
-    "content": "La course aux modèles de langage masque une réalité économique plus nuancée. Si OpenAI, Anthropic et Google capturent l'attention médiatique, la valeur durable se construit en dessous — dans la couche infrastructure.\n\n## Le paradoxe de la commoditisation\n\nLes modèles de fondation convergent. GPT-4, Claude 3, Gemini Ultra — les benchmarks se rapprochent à un rythme qui surprend même les insiders. Cette convergence n'est pas un accident : elle reflète la maturité croissante des architectures transformer et l'accumulation de données d'entraînement.\n\nLorsque les modèles se commoditisent, la valeur migre vers les couches adjacentes : le compute, l'orchestration, le fine-tuning, et la distribution.\n\n## Qui capture la marge ?\n\nNvidia reste le grand bénéficiaire structurel. Ses GPU H100 et H200 s'arrachent à des prix délirants, avec des délais de livraison de 6 à 12 mois. La marge opérationnelle de la division Data Center dépasse 70% — un niveau qu'on n'avait vu que chez les éditeurs de logiciels les plus dominants.\n\nEn dessous, les hyperscalers (AWS, Azure, GCP) bâtissent des avantages compétitifs durables via leurs propres puces (Trainium, TPU) et leurs APIs propriétaires. L'inférence as-a-service deviendra un marché de plusieurs centaines de milliards.\n\n## Les opportunités en dessous du radar\n\nLa couche middleware est sous-estimée. Des sociétés comme LangChain, Weights & Biases, ou Databricks adressent des douleurs réelles dans le cycle de vie des modèles : expérimentation, fine-tuning, monitoring, déploiement.\n\nCes outils ont un pricing power réel car ils s'intègrent profondément dans les workflows des équipes ML — le coût de switching est élevé."
-  },
-  {
     "id": 3,
     "featured": false,
     "title": "Fragmentation des chaînes d'approvisionnement : opportunités pour les marchés frontières",
@@ -29,7 +18,7 @@
     "excerpt": "Le nearshoring et le friend-shoring reconfigurent les flux commerciaux. Quels pays émergents en bénéficient le plus ?",
     "sector": "Géopolitique",
     "date": "Fév 2025",
-    "image": "",
+    "image": "https://www.google.com/url?sa=t&source=web&rct=j&url=https%3A%2F%2Fwww.nytimes.com%2Finteractive%2F2020%2Fus%2Felections%2Fdonald-trump.html&ved=0CBYQjRxqFwoTCKjswqe1ipQDFQAAAAAdAAAAABAf&opi=89978449",
     "content": "La démondialisation n'est pas un mythe — c'est un réalignement. Les chaînes d'approvisionnement se fragmentent non pas pour disparaître, mais pour se reconfigurer autour de blocs géopolitiques.\n\n## Le grand réalignement\n\nDepuis 2018 et les premières guerres commerciales sino-américaines, les multinationales ont entamé une révision profonde de leurs stratégies de sourcing. La pandémie de 2020 a accéléré cette prise de conscience : la concentration sur un seul fournisseur ou une seule géographie est un risque systémique inacceptable.\n\nAujourd'hui, le \"China+1\" est devenu le \"China+2\" ou \"China+3\" dans de nombreux secteurs.\n\n## Les grands gagnants géographiques\n\nLe Mexique est le bénéficiaire le plus évident du nearshoring américain. Les IDE dans le pays ont explosé, tirés par l'automobile, l'électronique et la fabrication de composants. La frontière avec le Texas et la Californie est devenue un corridor industriel majeur.\n\nL'Inde bénéficie du départ de certaines productions chinoises dans le textile, l'électronique d'entrée de gamme et la pharmacie. Le gouvernement Modi a mis en place des PLI (Production Linked Incentives) pour accélérer l'industrialisation.\n\nLe Vietnam et l'Indonésie captent les flux dans l'électronique grand public et l'habillement. Samsung a déjà transféré une part significative de sa production de smartphones au Vietnam.\n\n## Implications pour les investisseurs\n\nLes marchés frontières les mieux positionnés partagent des caractéristiques communes : stabilité politique relative, infrastructure logistique en développement rapide, démographie favorable et coûts salariaux compétitifs.\n\nLes ETF pays (Vietnam, Inde, Mexique) offrent une exposition simple. Mais les opportunités les plus asymétriques sont dans les opérateurs de zones industrielles et les foncières logistiques locales."
   }
 ]
