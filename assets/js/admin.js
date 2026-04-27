@@ -7,6 +7,7 @@ const DEFAULT_PASS_HASH = 'f73ee868e4708353734e24bccd9de84ae5e46fe8629d19ae85479
 const MONTHS_FR = ['Jan','Fév','Mar','Avr','Mai','Jui','Juil','Aoû','Sep','Oct','Nov','Déc'];
 
 function populateYearSelect(el, selected) {
+  if (!el) return;
   const cur = new Date().getFullYear();
   let html = '';
   for (let y = 2020; y <= cur + 3; y++) {
@@ -161,10 +162,6 @@ $('logoutBtn').addEventListener('click', () => {
 async function showApp() {
   $('loginScreen').style.display = 'none';
   $('adminApp').style.display = 'flex';
-  /* populate year dropdowns */
-  const curYear = new Date().getFullYear();
-  populateYearSelect($('aDateYear'), curYear);
-  populateYearSelect($('rPeriodYear'), curYear);
   await loadRemoteData();
   renderArticlesList();
   loadPortfolioForm();
