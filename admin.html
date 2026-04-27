@@ -109,7 +109,14 @@
               </div>
               <div class="field">
                 <label class="field-label mono">Date</label>
-                <input type="text" id="aDate" class="field-input" placeholder="ex: Avr 2025" />
+                <div class="date-select-pair">
+                  <select id="aDateMonth" class="field-input field-select">
+                    <option>Jan</option><option>Fév</option><option>Mar</option><option>Avr</option>
+                    <option>Mai</option><option>Jui</option><option>Juil</option><option>Aoû</option>
+                    <option>Sep</option><option>Oct</option><option>Nov</option><option>Déc</option>
+                  </select>
+                  <select id="aDateYear" class="field-input field-select" style="width:90px"></select>
+                </div>
               </div>
             </div>
             <div class="field">
@@ -287,7 +294,12 @@
             <div class="field-row">
               <div class="field">
                 <label class="field-label mono">Période *</label>
-                <input type="text" id="rPeriod" class="field-input" placeholder="ex: Q1 2025" />
+                <div class="date-select-pair">
+                  <select id="rPeriodQ" class="field-input field-select" style="width:80px">
+                    <option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option>
+                  </select>
+                  <select id="rPeriodYear" class="field-input field-select" style="width:90px"></select>
+                </div>
               </div>
               <div class="field">
                 <label class="field-label mono">Performance</label>

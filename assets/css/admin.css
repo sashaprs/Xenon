@@ -165,6 +165,26 @@ button { cursor: pointer; font-family: var(--sans); }
 .field-input:focus { border-color: var(--accent); }
 .field-input::placeholder { color: rgba(240,240,240,0.2); }
 .field-textarea { resize: vertical; line-height: 1.6; }
+
+/* select styled like field-input */
+.field-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%23888' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 28px;
+  cursor: pointer;
+  width: auto;
+}
+.field-select option { background: #1a1a1a; color: #f0f0f0; }
+
+/* pair of selects side by side */
+.date-select-pair {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 .content-editor { font-family: var(--mono); font-size: 12.5px; min-height: 480px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field-or { font-size: 10px; color: var(--muted); text-align: center; margin: 6px 0; }

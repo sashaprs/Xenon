@@ -3,6 +3,42 @@ const REPO   = 'sashaprs/Xenon';
 const BRANCH = 'main';
 const DEFAULT_PASS_HASH = '7f3b2e1a9c4d6f8e0b2a5c7d9e1f3b5a7c9d0e2f4a6b8c0d2e4f6a8b0c2d4e6'; // xenon2024
 
+/* ─── Date helpers ─────────────────────────────────────────────── */
+const MONTHS_FR = ['Jan','Fév','Mar','Avr','Mai','Jui','Juil','Aoû','Sep','Oct','Nov','Déc'];
+
+function populateYearSelect(el, selected) {
+  const cur = new Date().getFullYear();
+  let html = '';
+  for (let y = 2020; y <= cur + 3; y++) {
+    html += `<option value="${y}"${y === selected ? ' selected' : ''}>${y}</option>`;
+  }
+  el.innerHTML = html;
+}
+
+function parseDateStr(str) {
+  const parts = (str || '').trim().split(' ');
+  const month = MONTHS_FR.includes(parts[0]) ? parts[0] : MONTHS_FR[new Date().getMonth()];
+  const year  = parseInt(parts[1]) || new Date().getFullYear();
+  return { month, year };
+}
+
+function parseQuarterStr(str) {
+  const parts = (str || '').trim().split(' ');
+  const q    = ['Q1','Q2','Q3','Q4'].includes(parts[0]) ? parts[0] : 'Q1';
+  const year = parseInt(parts[1]) || new Date().getFullYear();
+  return { q, year };
+}
+
+function monthYearOptions(selectedMonth, selectedYear) {
+  const monthSel = MONTHS_FR.map(m => `<option value="${m}"${m === selectedMonth ? ' selected' : ''}>${m}</option>`).join('');
+  let yearSel = '';
+  const cur = new Date().getFullYear();
+  for (let y = 2020; y <= cur + 3; y++) {
+    yearSel += `<option value="${y}"${y === selectedYear ? ' selected' : ''}>${y}</option>`;
+  }
+  return { monthSel, yearSel };
+}
+
 /* ─── State ────────────────────────────────────────────────────── */
 let state = { articles: [], portfolio: {}, editingId: null, editingReportId: null };
 
@@ -116,6 +152,10 @@ $('logoutBtn').addEventListener('click', () => {
 async function showApp() {
   $('loginScreen').style.display = 'none';
   $('adminApp').style.display = 'flex';
+  /* populate year dropdowns */
+  const curYear = new Date().getFullYear();
+  populateYearSelect($('aDateYear'), curYear);
+  populateYearSelect($('rPeriodYear'), curYear);
   await loadRemoteData();
   renderArticlesList();
   loadPortfolioForm();
@@ -245,8 +285,9 @@ function openArticleForm(id) {
   setView('article-form');
 
   $('aTitle').value = ''; $('aSubtitle').value = ''; $('aExcerpt').value = '';
-  $('aSector').value = ''; $('aDate').value = ''; $('aContent').value = '';
+  $('aSector').value = ''; $('aContent').value = '';
   $('aFeatured').checked = false;
+  { const d = parseDateStr(''); $('aDateMonth').value = d.month; populateYearSelect($('aDateYear'), d.year); }
   artPosX = 50; artPosY = 20; artStoredUrl = '';
   setArtMode('landscape');
   showArtUpload();
@@ -259,7 +300,7 @@ function openArticleForm(id) {
     $('aSubtitle').value = a.subtitle || '';
     $('aExcerpt').value = a.excerpt;
     $('aSector').value = a.sector;
-    $('aDate').value = a.date;
+    { const d = parseDateStr(a.date || ''); $('aDateMonth').value = d.month; populateYearSelect($('aDateYear'), d.year); }
     $('aContent').value = a.content;
     $('aFeatured').checked = a.featured;
     if (a.imageMode) setArtMode(a.imageMode);
@@ -329,7 +370,7 @@ $('saveArticleBtn').addEventListener('click', async () => {
     featured: $('aFeatured').checked,
     title, subtitle: $('aSubtitle').value.trim(),
     excerpt, sector,
-    date: $('aDate').value.trim() || new Date().toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }),
+    date: `${$('aDateMonth').value} ${$('aDateYear').value}`,
     image: artStoredUrl || $('imageUrl').value.trim(),
     imageMode: artMode,
     imagePosX: Math.round(artPosX),
@@ -775,12 +816,21 @@ function renderRendementsAdmin() {
 
   const rows = mr.labels.map((label, i) => ({ label, value: mr.values[i] ?? 0 }));
 
-  tbody.innerHTML = rows.map((r, i) => `
+  tbody.innerHTML = rows.map((r, i) => {
+    const parsed = parseDateStr(r.label);
+    const { monthSel, yearSel } = monthYearOptions(parsed.month, parsed.year);
+    return `
     <tr data-ri="${i}">
-      <td><input class="r-month field-input-sm" value="${r.label}" placeholder="ex: Jan 2025" /></td>
-      <td><input class="r-value field-input-sm" type="number" step="0.1" value="${r.value}" placeholder="0.0" style="width:80px" /></td>
+      <td>
+        <div class="date-select-pair">
+          <select class="r-month field-select-sm">${monthSel}</select>
+          <select class="r-year field-select-sm" style="width:60px">${yearSel}</select>
+        </div>
+      </td>
+      <td><input class="r-value field-input-sm" type="number" step="0.1" value="${r.value}" placeholder="0.0" style="width:70px" /></td>
       <td><button class="delete-row" data-ri="${i}">✕</button></td>
-    </tr>`).join('');
+    </tr>`;
+  }).join('');
 
   tbody.querySelectorAll('.delete-row').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -794,23 +844,20 @@ function renderRendementsAdmin() {
 
 function collectRendements() {
   return Array.from($('returnsAdminBody').querySelectorAll('tr')).map(tr => ({
-    label: tr.querySelector('.r-month').value.trim(),
+    label: `${tr.querySelector('.r-month').value} ${tr.querySelector('.r-year').value}`,
     value: parseFloat(tr.querySelector('.r-value').value) || 0,
   }));
 }
 
 $('addReturnBtn').addEventListener('click', () => {
   const rows = collectRendements();
-  const mr = state.portfolio.monthlyReturns || { labels: [], values: [] };
-  mr.labels = rows.map(r => r.label);
-  mr.values = rows.map(r => r.value);
-  mr.labels.push('');
-  mr.values.push(0);
-  state.portfolio.monthlyReturns = mr;
+  const now = new Date();
+  const defaultLabel = `${MONTHS_FR[now.getMonth()]} ${now.getFullYear()}`;
+  rows.push({ label: defaultLabel, value: 0 });
+  state.portfolio.monthlyReturns = { labels: rows.map(r => r.label), values: rows.map(r => r.value) };
   renderRendementsAdmin();
-  /* focus last month input */
   const lastRow = $('returnsAdminBody').lastElementChild;
-  lastRow?.querySelector('.r-month')?.focus();
+  lastRow?.querySelector('.r-value')?.focus();
 });
 
 /* ─── Reporting admin ──────────────────────────────────────────── */
@@ -858,7 +905,7 @@ function openReportForm(id) {
   state.editingReportId = id || null;
   $('reportFormTitle').textContent = id ? 'Modifier le rapport' : 'Nouveau rapport';
   const r = id ? (state.portfolio.reports || []).find(x => x.id === id) : null;
-  $('rPeriod').value      = r?.period      || '';
+  { const p = parseQuarterStr(r?.period || ''); $('rPeriodQ').value = p.q; populateYearSelect($('rPeriodYear'), p.year); }
   $('rTitle').value       = r?.title       || '';
   $('rPerf').value        = r?.perf        || '';
   $('rPerfPos').checked   = r ? r.perfPositive !== false : true;
@@ -872,9 +919,9 @@ $('addReportBtn').addEventListener('click', () => openReportForm(null));
 $('cancelReportBtn').addEventListener('click', () => { $('reportFormWrap').style.display = 'none'; });
 
 $('saveReportBtn').addEventListener('click', async () => {
-  const period = $('rPeriod').value.trim();
+  const period = `${$('rPeriodQ').value} ${$('rPeriodYear').value}`;
   const title  = $('rTitle').value.trim();
-  if (!period || !title) { toast('Période et titre requis', 'error'); return; }
+  if (!title) { toast('Titre requis', 'error'); return; }
 
   const highlights = $('rHighlights').value.trim().split('\n').map(s => s.trim()).filter(Boolean);
   const report = {
