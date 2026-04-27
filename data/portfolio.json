@@ -12,8 +12,8 @@
     "volatilityPositive": null,
     "alpha": "+9.2%",
     "alphaPositive": true,
-    "totalValue": "$19 195 360",
-    "totalPnl": "+$19 133 000",
+    "totalValue": "$9 781 556",
+    "totalPnl": "+$9 741 796",
     "totalPnlPositive": true
   },
   "performance": {
@@ -190,17 +190,17 @@
   },
   "monthlyReturns": {
     "labels": [
-      "Avr",
-      "Mai",
-      "Jui",
-      "Juil",
-      "Aoû",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Déc",
-      "Jan",
-      "Fév"
+      "Avr 2026",
+      "Mai 2026",
+      "Jui 2026",
+      "Juil 2026",
+      "Aoû 2026",
+      "Sep 2026",
+      "Oct 2026",
+      "Nov 2026",
+      "Déc 2026",
+      "Jan 2026",
+      "Fév 2026"
     ],
     "values": [
       3.2,
@@ -219,47 +219,47 @@
   "allocationByAsset": [
     {
       "label": "Tech",
-      "value": 65
+      "value": 32
     },
     {
       "label": "IA / AI",
-      "value": 16
+      "value": 32
     },
     {
       "label": "Semi",
-      "value": 8
-    },
-    {
-      "label": "ETF",
-      "value": 6
+      "value": 15
     },
     {
       "label": "E-comm",
-      "value": 5
+      "value": 11
+    },
+    {
+      "label": "ETF",
+      "value": 11
     }
   ],
   "allocationByGeo": [
     {
       "label": "United States",
-      "value": 92
+      "value": 85
     },
     {
       "label": "Netherlands",
-      "value": 8
+      "value": 15
     }
   ],
   "marketCapBreakdown": [
     {
-      "label": "Mega Cap",
-      "value": 70
+      "label": "Large Cap",
+      "value": 47
     },
     {
-      "label": "Large Cap",
-      "value": 24
+      "label": "Mega Cap",
+      "value": 42
     },
     {
       "label": "ETF",
-      "value": 6
+      "value": 11
     }
   ],
   "holdings": [
@@ -271,11 +271,11 @@
       "marketCapCategory": "Mega Cap",
       "pe": null,
       "dividendYield": null,
-      "quantity": 456,
-      "weight": "49.5%",
+      "quantity": 4,
+      "weight": "0.9%",
       "entryPrice": "$50",
       "currentPrice": "$208,27",
-      "pnl": "+$72 171,12",
+      "pnl": "+$633,08",
       "pnlPct": "+316.5%",
       "positive": true
     },
@@ -288,7 +288,7 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 28,
-      "weight": "6.2%",
+      "weight": "12.2%",
       "entryPrice": "$280.15",
       "currentPrice": "$424,62",
       "pnl": "+$4 045,16",
@@ -304,7 +304,7 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 53,
-      "weight": "9.5%",
+      "weight": "18.5%",
       "entryPrice": "$130.20",
       "currentPrice": "$342,32",
       "pnl": "+$11 242,36",
@@ -320,7 +320,7 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 10,
-      "weight": "7.6%",
+      "weight": "14.9%",
       "entryPrice": "€620.00",
       "currentPrice": "$1 457,70",
       "pnl": "+$8 377,00",
@@ -336,7 +336,7 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 39,
-      "weight": "5.4%",
+      "weight": "10.5%",
       "entryPrice": "$185.40",
       "currentPrice": "$263,99",
       "pnl": "+$3 065,01",
@@ -352,7 +352,7 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 173,
-      "weight": "5.7%",
+      "weight": "11.3%",
       "entryPrice": "$42.10",
       "currentPrice": "$63,74",
       "pnl": "+$3 743,72",
@@ -368,7 +368,7 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 217,
-      "weight": "16.2%",
+      "weight": "31.7%",
       "entryPrice": "$18.90",
       "currentPrice": "$143,09",
       "pnl": "+$26 949,23",
