@@ -99,19 +99,10 @@ function b64decode(b64) {
 }
 
 async function loadRemoteData() {
-  /* fetch each file independently so one failure doesn't lose the other */
-  const loadFile = async (path) => {
-    try {
-      const f = await ghGet(path);
-      return b64decode(f.content);
-    } catch {
-      const r = await fetch(path + '?_=' + Date.now(), { cache: 'no-store' });
-      return r.json();
-    }
-  };
+  const bust = '?_=' + Date.now();
   const [articles, portfolio] = await Promise.all([
-    loadFile('data/articles.json'),
-    loadFile('data/portfolio.json'),
+    fetch('data/articles.json' + bust).then(r => r.json()),
+    fetch('data/portfolio.json' + bust).then(r => r.json()),
   ]);
   state.articles  = articles;
   state.portfolio = portfolio;
@@ -162,12 +153,12 @@ $('logoutBtn').addEventListener('click', () => {
 async function showApp() {
   $('loginScreen').style.display = 'none';
   $('adminApp').style.display = 'flex';
-  await loadRemoteData();
-  renderArticlesList();
-  loadPortfolioForm();
-  loadAboutForm();
-  loadSettings();
-  renderReportingAdmin();
+  try { await loadRemoteData(); } catch (e) { console.error('loadRemoteData failed', e); }
+  try { renderArticlesList(); } catch (e) { console.error('renderArticlesList failed', e); }
+  try { loadPortfolioForm(); } catch (e) { console.error('loadPortfolioForm failed', e); }
+  try { await loadAboutForm(); } catch (e) { console.error('loadAboutForm failed', e); }
+  try { loadSettings(); } catch (e) { console.error('loadSettings failed', e); }
+  try { renderReportingAdmin(); } catch (e) { console.error('renderReportingAdmin failed', e); }
 }
 
 /* ─── Sidebar navigation ───────────────────────────────────────── */
@@ -1000,14 +991,8 @@ document.addEventListener('touchend', () => { abDragging = false; });
 
 async function loadAboutForm() {
   try {
-    let ab;
-    try {
-      const f = await ghGet('data/about.json');
-      ab = b64decode(f.content);
-    } catch {
-      const r = await fetch('data/about.json?_=' + Date.now(), { cache: 'no-store' });
-      ab = await r.json();
-    }
+    const r = await fetch('data/about.json?_=' + Date.now());
+    const ab = await r.json();
     $('abName').value = ab.name || '';
     $('abRole').value = ab.role || '';
     $('abText').value = ab.text || '';
