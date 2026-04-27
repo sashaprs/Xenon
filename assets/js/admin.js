@@ -1,7 +1,7 @@
 /* ─── Constants ────────────────────────────────────────────────── */
 const REPO   = 'sashaprs/Xenon';
 const BRANCH = 'main';
-const DEFAULT_PASS_HASH = '7f3b2e1a9c4d6f8e0b2a5c7d9e1f3b5a7c9d0e2f4a6b8c0d2e4f6a8b0c2d4e6'; // xenon2024
+const DEFAULT_PASS_HASH = 'f73ee868e4708353734e24bccd9de84ae5e46fe8629d19ae85479741f0bfef50'; // xenon2024
 
 /* ─── Date helpers ─────────────────────────────────────────────── */
 const MONTHS_FR = ['Jan','Fév','Mar','Avr','Mai','Jui','Juil','Aoû','Sep','Oct','Nov','Déc'];
@@ -501,21 +501,14 @@ function fmt(n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, m
 
 function computeRowPnl(tr, i, price, sym) {
   const entry = parseFloat(tr.querySelector('.h-entry')?.value.replace(/[^0-9.]/g, ''));
-  const qty   = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
   if (!entry) return;
   const pct      = (price - entry) / entry * 100;
   const positive = pct >= 0;
   const pctStr   = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
-  const pnlAbs   = (price - entry) * qty;
-  const pnlStr   = qty ? `${positive ? '+' : ''}${sym}${fmt(Math.abs(pnlAbs))}` : `${positive ? '+' : ''}${sym}${fmt(Math.abs(price - entry))}`;
-  tr.dataset.pnl    = pnlStr;
-  tr.dataset.pnlPct = pctStr;
+  tr.dataset.pnlPct   = pctStr;
   tr.dataset.positive = positive;
-  const pnlAbsEl = $(`hpnlabs-${i}`);
   const pnlPctEl = $(`hpnlpct-${i}`);
-  if (pnlAbsEl) { pnlAbsEl.textContent = pnlStr; pnlAbsEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
   if (pnlPctEl) { pnlPctEl.textContent = pctStr; pnlPctEl.className = `pnl-live mono ${positive ? 'positive' : 'negative'}`; }
-  updatePortfolioSummary();
 }
 
 async function applyLivePriceToRow(tr, i) {
@@ -580,30 +573,6 @@ function updateWeights() {
     if (weightEl) weightEl.textContent = w;
     tr.dataset.computedWeight = w;
   });
-  updatePortfolioSummary();
-}
-
-function updatePortfolioSummary() {
-  const rows = Array.from($('holdingsAdminBody').querySelectorAll('tr'));
-  let totalCurrent = 0, totalEntry = 0, hasPrices = false;
-  rows.forEach(tr => {
-    const qty    = parseFloat(tr.querySelector('.h-qty')?.value) || 0;
-    const price  = parseFloat(tr.dataset.rawPrice) || 0;
-    const entry  = parseFloat(tr.querySelector('.h-entry')?.value.replace(/[^0-9.]/g, '')) || 0;
-    if (price > 0 && qty > 0) { hasPrices = true; totalCurrent += qty * price; totalEntry += qty * entry; }
-  });
-  const summaryEl = $('portfolioSummary');
-  if (!summaryEl) return;
-  if (!hasPrices) { summaryEl.style.display = 'none'; return; }
-  summaryEl.style.display = 'flex';
-  const pnl = totalCurrent - totalEntry;
-  const pct = totalEntry > 0 ? (pnl / totalEntry * 100).toFixed(1) : 0;
-  const pos = pnl >= 0;
-  $('psTotalValue').textContent = `$${totalCurrent.toLocaleString('fr-FR', { maximumFractionDigits: 0 })}`;
-  $('psTotalPnl').textContent   = `${pos ? '+' : ''}$${Math.abs(pnl).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}`;
-  $('psTotalPnl').className     = `ps-value ${pos ? 'positive' : 'negative'}`;
-  $('psTotalPct').textContent   = `(${pos ? '+' : ''}${pct}%)`;
-  $('psTotalPct').className     = `ps-pct mono ${pos ? 'positive' : 'negative'}`;
 }
 
 /* ─── Holdings admin ───────────────────────────────────────────── */
@@ -615,7 +584,7 @@ function renderHoldingsAdmin(holdings) {
     const pos      = h.positive;
     return `
     <tr data-i="${i}" data-raw-price="${rawPrice}" data-sym="${sym}"
-        data-current-price="${h.currentPrice || ''}" data-pnl="${h.pnl || ''}"
+        data-current-price="${h.currentPrice || ''}"
         data-pnl-pct="${h.pnlPct || ''}" data-positive="${pos}"
         data-country="${h.country || ''}" data-market-cap-category="${h.marketCapCategory || ''}"
         data-pe="${h.pe || ''}" data-dividend-yield="${h.dividendYield || ''}">
@@ -629,7 +598,6 @@ function renderHoldingsAdmin(holdings) {
       <td><span class="weight-live mono" id="hweight-${i}">${h.weight || '—'}</span></td>
       <td><input class="h-entry" value="${h.entryPrice || ''}" placeholder="$100" /></td>
       <td><span class="price-live mono" id="hprice-${i}">${h.currentPrice || '—'}</span></td>
-      <td><span class="pnl-live mono ${pos ? 'positive' : pos === false ? 'negative' : ''}" id="hpnlabs-${i}">${h.pnl || '—'}</span></td>
       <td><span class="pnl-live mono ${pos ? 'positive' : pos === false ? 'negative' : ''}" id="hpnlpct-${i}">${h.pnlPct || '—'}</span></td>
       <td><button class="delete-row" data-i="${i}">✕</button></td>
     </tr>`;
@@ -676,7 +644,6 @@ function collectHoldings() {
       weight:             tr.dataset.computedWeight || weightEl?.textContent || '',
       entryPrice:         tr.querySelector('.h-entry').value,
       currentPrice:       tr.dataset.currentPrice || '',
-      pnl:                tr.dataset.pnl || '',
       pnlPct:             tr.dataset.pnlPct || '',
       positive:           tr.dataset.positive !== 'false',
     };
@@ -770,22 +737,6 @@ $('savePortfolioBtn').addEventListener('click', async () => {
   /* collect monthly returns */
   const rendRows = collectRendements();
   p.monthlyReturns = { labels: rendRows.map(r => r.label), values: rendRows.map(r => r.value) };
-
-  /* compute and store portfolio totals */
-  let totalCurrent = 0, totalEntry = 0;
-  p.holdings.forEach(h => {
-    const qty   = parseFloat(h.quantity) || 0;
-    const price = parseFloat((h.currentPrice || '').replace(/[^0-9.]/g, ''));
-    const entry = parseFloat((h.entryPrice  || '').replace(/[^0-9.]/g, ''));
-    if (qty > 0 && price > 0) { totalCurrent += qty * price; totalEntry += qty * entry; }
-  });
-  if (totalCurrent > 0) {
-    const pnl = totalCurrent - totalEntry;
-    const pos = pnl >= 0;
-    p.kpis.totalValue       = `$${Math.round(totalCurrent).toLocaleString('fr-FR')}`;
-    p.kpis.totalPnl         = `${pos ? '+' : ''}$${Math.abs(Math.round(pnl)).toLocaleString('fr-FR')}`;
-    p.kpis.totalPnlPositive = pos;
-  }
 
   /* auto-compute allocations */
   const computed = computeAllocationsFromHoldings(p.holdings);
@@ -1112,12 +1063,13 @@ $('changePasswordBtn').addEventListener('click', async () => {
   try {
     await ghCommit('data/config.json', { pwHash: hash }, 'Update admin password');
     localStorage.setItem('pw_hash', hash);
+    localStorage.removeItem('admin_session');
     $('newPassword').value = '';
     $('confirmPassword').value = '';
-    toast('Mot de passe modifié et sauvegardé.', 'success');
+    toast('Mot de passe modifié. Reconnectez-vous avec votre nouveau mot de passe.', 'success');
+    setTimeout(() => location.reload(), 2500);
   } catch (err) {
     toast('Erreur GitHub : ' + err.message, 'error');
-  } finally {
     $('changePasswordBtn').textContent = 'Changer le mot de passe';
     $('changePasswordBtn').disabled = false;
   }

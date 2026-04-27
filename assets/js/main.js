@@ -114,23 +114,8 @@ function renderHoldings(holdings) {
       <td class="mono" id="live-weight-${i}">${h.weight || '—'}</td>
       <td class="mono">${h.entryPrice}</td>
       <td class="mono" id="live-price-${i}">${h.currentPrice || '—'}</td>
-      <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnl-${i}">${h.pnl || '—'}</td>
       <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnlpct-${i}">${h.pnlPct || '—'}</td>
     </tr>`).join('');
-
-  /* show portfolio total bar if data available */
-  const kpis = window._portfolio?.kpis;
-  const bar = document.getElementById('portfolioTotalBar');
-  if (bar && kpis?.totalValue) {
-    bar.style.display = 'flex';
-    const tv = document.getElementById('ptbTotalValue');
-    const tp = document.getElementById('ptbTotalPnl');
-    if (tv) tv.textContent = kpis.totalValue;
-    if (tp) {
-      tp.textContent = kpis.totalPnl || '—';
-      tp.className = `ptb-value ${kpis.totalPnlPositive ? 'positive' : 'negative'}`;
-    }
-  }
 
   /* live price updates per holding */
   holdings.forEach((h, i) => {
@@ -148,12 +133,8 @@ function renderHoldings(holdings) {
       const pct      = (price - entryNum) / entryNum * 100;
       const positive = pct >= 0;
       const pctStr   = `${positive ? '+' : ''}${pct.toFixed(1)}%`;
-      const pnlAbs   = (price - entryNum) * qty;
-      const pnlStr   = qty ? `${positive ? '+' : ''}${sym}${fmtNum(Math.abs(pnlAbs))}` : `${positive ? '+' : ''}${sym}${fmtNum(Math.abs(price - entryNum))}`;
 
-      const pnlCell    = document.getElementById(`live-pnl-${i}`);
       const pnlPctCell = document.getElementById(`live-pnlpct-${i}`);
-      if (pnlCell)    { pnlCell.textContent    = pnlStr; pnlCell.className    = `mono ${positive ? 'positive' : 'negative'}`; }
       if (pnlPctCell) { pnlPctCell.textContent = pctStr; pnlPctCell.className = `mono ${positive ? 'positive' : 'negative'}`; }
     });
   });
