@@ -67,9 +67,11 @@ function setView(v) {
 function getToken() { return localStorage.getItem('gh_token') || ''; }
 
 async function ghGet(path) {
+  const headers = { Accept: 'application/vnd.github.v3+json' };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
   const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}?ref=${BRANCH}&_=${Date.now()}`, {
-    cache: 'no-store',
-    headers: { Authorization: `Bearer ${getToken()}`, Accept: 'application/vnd.github.v3+json' }
+    cache: 'no-store', headers,
   });
   if (!r.ok) throw new Error(`GitHub GET failed: ${r.status}`);
   return r.json();
@@ -96,15 +98,22 @@ function b64decode(b64) {
 }
 
 async function loadRemoteData() {
-  try {
-    const [af, pf] = await Promise.all([ghGet('data/articles.json'), ghGet('data/portfolio.json')]);
-    state.articles = b64decode(af.content);
-    state.portfolio = b64decode(pf.content);
-  } catch {
-    const [a, p] = await Promise.all([fetch('data/articles.json').then(r=>r.json()), fetch('data/portfolio.json').then(r=>r.json())]);
-    state.articles = a;
-    state.portfolio = p;
-  }
+  /* fetch each file independently so one failure doesn't lose the other */
+  const loadFile = async (path) => {
+    try {
+      const f = await ghGet(path);
+      return b64decode(f.content);
+    } catch {
+      const r = await fetch(path + '?_=' + Date.now(), { cache: 'no-store' });
+      return r.json();
+    }
+  };
+  const [articles, portfolio] = await Promise.all([
+    loadFile('data/articles.json'),
+    loadFile('data/portfolio.json'),
+  ]);
+  state.articles  = articles;
+  state.portfolio = portfolio;
 }
 
 /* ─── Auth ─────────────────────────────────────────────────────── */
@@ -994,8 +1003,14 @@ document.addEventListener('touchend', () => { abDragging = false; });
 
 async function loadAboutForm() {
   try {
-    const f = await ghGet('data/about.json');
-    const ab = b64decode(f.content);
+    let ab;
+    try {
+      const f = await ghGet('data/about.json');
+      ab = b64decode(f.content);
+    } catch {
+      const r = await fetch('data/about.json?_=' + Date.now(), { cache: 'no-store' });
+      ab = await r.json();
+    }
     $('abName').value = ab.name || '';
     $('abRole').value = ab.role || '';
     $('abText').value = ab.text || '';
