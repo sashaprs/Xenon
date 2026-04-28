@@ -251,6 +251,7 @@ function showArtUpload() {
 document.querySelectorAll('[data-artmode]').forEach(btn => btn.addEventListener('click', () => setArtMode(btn.dataset.artmode)));
 $('artChangePhoto').addEventListener('click', showArtUpload);
 $('imageUrl').addEventListener('blur', e => { const v = e.target.value.trim(); if (v) { artStoredUrl = v; showArtRepos(v); } });
+$('imageUrl').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const v = e.target.value.trim(); if (v) { artStoredUrl = v; showArtRepos(v); } } });
 
 const artReposEl = $('artReposContainer');
 artReposEl.addEventListener('mousedown', e => {

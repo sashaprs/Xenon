@@ -83,8 +83,8 @@
             <button class="back-btn" id="backToList">← Retour aux articles</button>
           </div>
           <div class="form-actions">
-            <button class="btn-ghost" id="deleteArticleBtn" style="display:none;color:var(--negative);border-color:var(--negative)">Supprimer</button>
-            <button class="btn-primary" id="saveArticleBtn">Sauvegarder &amp; publier</button>
+            <button type="button" class="btn-ghost" id="deleteArticleBtn" style="display:none;color:var(--negative);border-color:var(--negative)">Supprimer</button>
+            <button type="button" class="btn-primary" id="saveArticleBtn">Sauvegarder &amp; publier</button>
           </div>
         </div>
 
@@ -142,7 +142,7 @@
                     <label class="btn-ghost small" for="imageFile">Choisir un fichier</label>
                     <input type="file" id="imageFile" accept="image/*" style="display:none" />
                     <div class="field-or mono">— ou —</div>
-                    <input type="url" id="imageUrl" class="field-input" placeholder="https://… URL de l'image" />
+                    <input type="text" id="imageUrl" class="field-input" placeholder="https://… URL de l'image" />
                   </div>
                 </div>
               </div>
@@ -470,6 +470,6 @@
     </main>
   </div>
 
-  <script src="assets/js/admin.js?v=18"></script>
+  <script src="assets/js/admin.js?v=19"></script>
 </body>
 </html>
