@@ -11,10 +11,7 @@
     "volatility": "12.3%",
     "volatilityPositive": null,
     "alpha": "+9.2%",
-    "alphaPositive": true,
-    "totalValue": "$9 781 556",
-    "totalPnl": "+$9 741 796",
-    "totalPnlPositive": true
+    "alphaPositive": true
   },
   "performance": {
     "1w": {
@@ -230,12 +227,12 @@
       "value": 15
     },
     {
-      "label": "E-comm",
+      "label": "ETF",
       "value": 11
     },
     {
-      "label": "ETF",
-      "value": 11
+      "label": "E-comm",
+      "value": 10
     }
   ],
   "allocationByGeo": [
@@ -251,7 +248,7 @@
   "marketCapBreakdown": [
     {
       "label": "Large Cap",
-      "value": 47
+      "value": 46
     },
     {
       "label": "Mega Cap",
@@ -274,9 +271,8 @@
       "quantity": 4,
       "weight": "0.9%",
       "entryPrice": "$50",
-      "currentPrice": "$208,27",
-      "pnl": "+$633,08",
-      "pnlPct": "+316.5%",
+      "currentPrice": "$216,61",
+      "pnlPct": "+333.2%",
       "positive": true
     },
     {
@@ -290,8 +286,7 @@
       "quantity": 28,
       "weight": "12.2%",
       "entryPrice": "$280.15",
-      "currentPrice": "$424,62",
-      "pnl": "+$4 045,16",
+      "currentPrice": "$424,82",
       "pnlPct": "+51.6%",
       "positive": true
     },
@@ -304,11 +299,10 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 53,
-      "weight": "18.5%",
+      "weight": "18.9%",
       "entryPrice": "$130.20",
-      "currentPrice": "$342,32",
-      "pnl": "+$11 242,36",
-      "pnlPct": "+162.9%",
+      "currentPrice": "$348,52",
+      "pnlPct": "+167.7%",
       "positive": true
     },
     {
@@ -320,11 +314,10 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 10,
-      "weight": "14.9%",
+      "weight": "14.6%",
       "entryPrice": "€620.00",
-      "currentPrice": "$1 457,70",
-      "pnl": "+$8 377,00",
-      "pnlPct": "+135.1%",
+      "currentPrice": "$1 432,44",
+      "pnlPct": "+131.0%",
       "positive": true
     },
     {
@@ -336,11 +329,10 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 39,
-      "weight": "10.5%",
+      "weight": "10.4%",
       "entryPrice": "$185.40",
-      "currentPrice": "$263,99",
-      "pnl": "+$3 065,01",
-      "pnlPct": "+42.4%",
+      "currentPrice": "$261,12",
+      "pnlPct": "+40.8%",
       "positive": true
     },
     {
@@ -354,9 +346,8 @@
       "quantity": 173,
       "weight": "11.3%",
       "entryPrice": "$42.10",
-      "currentPrice": "$63,74",
-      "pnl": "+$3 743,72",
-      "pnlPct": "+51.4%",
+      "currentPrice": "$63,64",
+      "pnlPct": "+51.2%",
       "positive": true
     },
     {
@@ -368,10 +359,9 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 217,
-      "weight": "31.7%",
+      "weight": "31.8%",
       "entryPrice": "$18.90",
-      "currentPrice": "$143,09",
-      "pnl": "+$26 949,23",
+      "currentPrice": "$143,10",
       "pnlPct": "+657.1%",
       "positive": true
     },
@@ -383,11 +373,10 @@
       "marketCapCategory": "Small Cap",
       "pe": null,
       "dividendYield": null,
-      "quantity": 0,
+      "quantity": 23,
       "weight": "—",
       "entryPrice": "€23",
       "currentPrice": "",
-      "pnl": "",
       "pnlPct": "",
       "positive": true
     }
