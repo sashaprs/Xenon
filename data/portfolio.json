@@ -392,19 +392,5 @@
       "positive": true
     }
   ],
-  "reports": [
-    {
-      "id": 1,
-      "period": "Q1 2026",
-      "title": "Solide résistance",
-      "perf": "+ 16%",
-      "perfPositive": true,
-      "summary": "comparaison 13% vs 15%",
-      "commentary": "zlkjdqsdn qodisdf de tres bi resulatst",
-      "highlights": [
-        "NVIIA + 14%",
-        "2CRSI + 14%"
-      ]
-    }
-  ]
+  "reports": []
 }
