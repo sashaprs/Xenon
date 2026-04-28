@@ -57,7 +57,7 @@
         }
         if (block.startsWith('[problem:')) {
           const text = block.slice(9).replace(/\]$/, '').trim();
-          return `<div class="article-problem"><span class="article-problem-label">Problématique</span><p class="article-problem-text">${text}</p></div>`;
+          return `<div class="article-problem"><p class="article-problem-text">${text}</p></div>`;
         }
         if (block.startsWith('[image:')) {
           const inner = block.slice(7).replace(/\]$/, '');
