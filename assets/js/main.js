@@ -378,6 +378,7 @@ function renderReporting(reports) {
       ${r.summary ? `<p class="report-summary mono">${r.summary}</p>` : ''}
       ${r.commentary ? `<p class="report-commentary">${r.commentary}</p>` : ''}
       ${r.highlights?.length ? `<ul class="report-highlights">${r.highlights.map(h => `<li>${h}</li>`).join('')}</ul>` : ''}
+      ${r.fileUrl ? `<a href="${r.fileUrl}" download="${r.fileName || 'rapport'}" class="report-download mono">↓ Télécharger le rapport</a>` : ''}
     </div>`).join('');
 }
 

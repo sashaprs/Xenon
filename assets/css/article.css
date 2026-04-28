@@ -69,15 +69,16 @@
 .article-content-main { max-width: 700px; }
 
 .article-lead {
-  font-size: 20px;
-  font-weight: 300;
-  line-height: 1.75;
-  color: rgba(240,240,240,0.85);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--white);
   margin-bottom: 48px;
-  padding-bottom: 48px;
-  border-bottom: 1px solid var(--border);
-  font-style: italic;
-  letter-spacing: 0.01em;
+  padding: 20px 24px;
+  border-left: 3px solid var(--accent);
+  background: rgba(200,255,64,0.04);
+  border-radius: 0 6px 6px 0;
+  letter-spacing: -0.01em;
 }
 
 .article-content-main h2 {

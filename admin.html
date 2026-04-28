@@ -157,7 +157,7 @@
                   <div class="repos-hint mono">↕ ↔ glisser pour recadrer</div>
                 </div>
                 <div class="repos-controls">
-                  <button class="btn-ghost small" id="artChangePhoto">↑ Changer l'image</button>
+                  <button type="button" class="btn-ghost small" id="artChangePhoto">↑ Changer l'image</button>
                   <span class="repos-pos" id="artPosDisplay">50 · 50</span>
                 </div>
               </div>
@@ -317,9 +317,21 @@
               <label class="field-label mono">Points clés (un par ligne)</label>
               <textarea id="rHighlights" class="field-input field-textarea" rows="3" placeholder="NVDA +28% sur le trimestre&#10;Réduction exposition obligations&#10;Nouveau point d'entrée ASML"></textarea>
             </div>
+            <div class="field">
+              <label class="field-label mono">Fichier téléchargeable (PDF, Excel…)</label>
+              <div class="report-file-zone" id="rFileExisting" style="display:none">
+                <span class="report-file-name mono" id="rFileExistingName"></span>
+                <button type="button" class="btn-ghost small" id="rFileRemoveBtn">✕ Retirer</button>
+              </div>
+              <div class="report-file-zone" id="rFileUploadArea">
+                <label class="btn-ghost small" for="rFileInput" style="cursor:pointer">↑ Choisir un fichier</label>
+                <input type="file" id="rFileInput" accept=".pdf,.xlsx,.xls,.csv,.pptx,.docx,.zip" style="display:none" />
+                <span class="report-file-hint mono" id="rFileHint">Aucun fichier sélectionné</span>
+              </div>
+            </div>
             <div class="form-actions" style="margin-top:16px">
-              <button class="btn-ghost" id="cancelReportBtn">Annuler</button>
-              <button class="btn-primary" id="saveReportBtn">Sauvegarder &amp; publier</button>
+              <button type="button" class="btn-ghost" id="cancelReportBtn">Annuler</button>
+              <button type="button" class="btn-primary" id="saveReportBtn">Sauvegarder &amp; publier</button>
             </div>
           </div>
         </div>
@@ -458,6 +470,6 @@
     </main>
   </div>
 
-  <script src="assets/js/admin.js?v=17"></script>
+  <script src="assets/js/admin.js?v=18"></script>
 </body>
 </html>

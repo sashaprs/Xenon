@@ -554,6 +554,20 @@ img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .report-highlights { padding-left: 16px; margin: 0; }
 .report-highlights li { font-size: 12px; color: var(--muted); margin-bottom: 6px; line-height: 1.5; }
 .report-highlights li::marker { color: var(--accent); }
+.report-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 7px 14px;
+  border: 1px solid rgba(200,255,64,0.4);
+  border-radius: 4px;
+  color: var(--accent);
+  font-size: 11.5px;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+.report-download:hover { background: rgba(200,255,64,0.08); border-color: var(--accent); }
 
 /* ─── Contact ──────────────────────────────────────────────────── */
 .contact-sub {

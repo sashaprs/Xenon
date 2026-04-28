@@ -307,11 +307,11 @@ function openArticleForm(id) {
   }
 }
 
-async function uploadImageToGitHub(file) {
+async function uploadToGitHub(file, folder, label) {
   if (!getToken()) throw new Error('Token GitHub manquant. Configurez-le dans Paramètres.');
   const ext = file.name.split('.').pop().toLowerCase();
   const filename = `${Date.now()}.${ext}`;
-  const path = `assets/images/${filename}`;
+  const path = `${folder}/${filename}`;
 
   const arrayBuffer = await file.arrayBuffer();
   const bytes = new Uint8Array(arrayBuffer);
@@ -324,11 +324,13 @@ async function uploadImageToGitHub(file) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${getToken()}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: `Upload image: ${filename}`, content: base64, branch: BRANCH })
+    body: JSON.stringify({ message: `Upload ${label}: ${filename}`, content: base64, branch: BRANCH })
   });
   if (!r.ok) { const e = await r.json(); throw new Error(e.message || 'Erreur upload'); }
   return path;
 }
+
+function uploadImageToGitHub(file) { return uploadToGitHub(file, 'assets/images', 'image'); }
 
 async function handleImageFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
@@ -808,6 +810,26 @@ $('addReturnBtn').addEventListener('click', () => {
   lastRow?.querySelector('.r-value')?.focus();
 });
 
+/* ─── Report file upload ───────────────────────────────────────── */
+let rFilePending = null;
+let rFileStored  = '';
+let rFileStoredName = '';
+
+$('rFileInput').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  rFilePending = file;
+  $('rFileHint').textContent = file.name;
+});
+
+$('rFileRemoveBtn').addEventListener('click', () => {
+  rFileStored = ''; rFileStoredName = ''; rFilePending = null;
+  $('rFileExisting').style.display = 'none';
+  $('rFileUploadArea').style.display = 'flex';
+  $('rFileHint').textContent = 'Aucun fichier sélectionné';
+  $('rFileInput').value = '';
+});
+
 /* ─── Reporting admin ──────────────────────────────────────────── */
 function renderReportingAdmin() {
   const list = $('reportsList');
@@ -860,6 +882,19 @@ function openReportForm(id) {
   $('rSummary').value     = r?.summary     || '';
   $('rCommentary').value  = r?.commentary  || '';
   $('rHighlights').value  = r?.highlights?.join('\n') || '';
+  /* file state */
+  rFilePending = null; $('rFileInput').value = '';
+  rFileStored  = r?.fileUrl  || '';
+  rFileStoredName = r?.fileName || '';
+  if (rFileStored) {
+    $('rFileExistingName').textContent = rFileStoredName || rFileStored.split('/').pop();
+    $('rFileExisting').style.display = 'flex';
+    $('rFileUploadArea').style.display = 'none';
+  } else {
+    $('rFileExisting').style.display = 'none';
+    $('rFileUploadArea').style.display = 'flex';
+    $('rFileHint').textContent = 'Aucun fichier sélectionné';
+  }
   $('reportFormWrap').style.display = 'block';
 }
 
@@ -871,6 +906,25 @@ $('saveReportBtn').addEventListener('click', async () => {
   const title  = $('rTitle').value.trim();
   if (!title) { toast('Titre requis', 'error'); return; }
 
+  $('saveReportBtn').textContent = 'Publication…';
+  $('saveReportBtn').disabled = true;
+
+  /* upload pending file first */
+  let fileUrl = rFileStored, fileName = rFileStoredName;
+  if (rFilePending) {
+    try {
+      $('saveReportBtn').textContent = 'Upload fichier…';
+      fileUrl  = await uploadToGitHub(rFilePending, 'assets/files', 'file');
+      fileName = rFilePending.name;
+      rFilePending = null;
+    } catch (err) {
+      toast('Erreur upload : ' + err.message, 'error');
+      $('saveReportBtn').textContent = 'Sauvegarder & publier';
+      $('saveReportBtn').disabled = false;
+      return;
+    }
+  }
+
   const highlights = $('rHighlights').value.trim().split('\n').map(s => s.trim()).filter(Boolean);
   const report = {
     id:           state.editingReportId || (Math.max(0, ...(state.portfolio.reports || []).map(r => r.id || 0)) + 1),
@@ -881,6 +935,8 @@ $('saveReportBtn').addEventListener('click', async () => {
     summary:      $('rSummary').value.trim(),
     commentary:   $('rCommentary').value.trim(),
     highlights,
+    fileUrl,
+    fileName,
   };
 
   if (!state.portfolio.reports) state.portfolio.reports = [];
@@ -892,7 +948,6 @@ $('saveReportBtn').addEventListener('click', async () => {
   }
 
   $('saveReportBtn').textContent = 'Publication…';
-  $('saveReportBtn').disabled = true;
   try {
     await ghCommit('data/portfolio.json', state.portfolio, `${state.editingReportId ? 'Update' : 'Add'} report: ${period}`);
     toast('Rapport publié ! Vercel déploie en ~30s.', 'success');
