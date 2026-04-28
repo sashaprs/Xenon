@@ -175,9 +175,13 @@
             <div class="field field-full">
               <label class="field-label mono">Contenu *</label>
               <div class="content-help mono">
-                ## Titre &nbsp;|&nbsp; ### Sous-titre &nbsp;|&nbsp; &gt; Citation | Auteur &nbsp;|&nbsp; [problem: Problématique] &nbsp;|&nbsp; [image: URL | Légende]
+                ## Titre &nbsp;|&nbsp; ### Sous-titre &nbsp;|&nbsp; &gt; Citation * Auteur &nbsp;|&nbsp; [problem: Problématique] &nbsp;|&nbsp; [image: URL * Légende]
               </div>
-              <textarea id="aContent" class="field-input field-textarea content-editor" rows="28" placeholder="Écrivez le contenu de votre article ici…&#10;&#10;## Titre de section&#10;&#10;Votre paragraphe ici.&#10;&#10;&gt; Citation mémorable | Nom de la source&#10;&#10;[image: https://example.com/img.jpg | Légende de l'image]"></textarea>
+              <textarea id="aContent" class="field-input field-textarea content-editor" rows="28" placeholder="Écrivez le contenu de votre article ici…&#10;&#10;## Titre de section&#10;&#10;Votre paragraphe ici.&#10;&#10;&gt; Citation mémorable * Nom de la source&#10;&#10;[image: https://example.com/img.jpg * Légende de l'image]"></textarea>
+            </div>
+            <div class="field field-full" style="margin-top:16px">
+              <label class="field-label mono">Sources <span style="color:var(--muted);font-weight:300">(une par ligne)</span></label>
+              <textarea id="aSources" class="field-input field-textarea" rows="5" placeholder="Nom de la source, URL ou description&#10;Autre source&#10;…"></textarea>
             </div>
           </div>
         </form>

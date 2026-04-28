@@ -283,7 +283,7 @@ function openArticleForm(id) {
   setView('article-form');
 
   $('aTitle').value = ''; $('aSubtitle').value = ''; $('aExcerpt').value = '';
-  $('aSector').value = ''; $('aContent').value = '';
+  $('aSector').value = ''; $('aContent').value = ''; $('aSources').value = '';
   $('aFeatured').checked = false;
   { const d = parseDateStr(''); $('aDateMonth').value = d.month; populateYearSelect($('aDateYear'), d.year); }
   artPosX = 50; artPosY = 20; artStoredUrl = '';
@@ -300,6 +300,7 @@ function openArticleForm(id) {
     $('aSector').value = a.sector;
     { const d = parseDateStr(a.date || ''); $('aDateMonth').value = d.month; populateYearSelect($('aDateYear'), d.year); }
     $('aContent').value = a.content;
+    $('aSources').value = (a.sources || []).join('\n');
     $('aFeatured').checked = a.featured;
     if (a.imageMode) setArtMode(a.imageMode);
     if (a.imagePosX !== undefined) artPosX = a.imagePosX;
@@ -376,6 +377,7 @@ $('saveArticleBtn').addEventListener('click', async () => {
     imagePosX: Math.round(artPosX),
     imagePosY: Math.round(artPosY),
     content,
+    sources: $('aSources').value.split('\n').map(s => s.trim()).filter(Boolean),
   };
 
   if (state.editingId) {

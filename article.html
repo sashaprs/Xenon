@@ -50,7 +50,7 @@
         if (/^##/.test(block)) return `<h2>${block.replace(/^##\s?/, '')}</h2>`;
         if (block.startsWith('> ')) {
           const inner = block.slice(2);
-          const sep = inner.indexOf(' | ');
+          const sep = inner.search(/ [*|] /);
           const quote = sep > -1 ? inner.slice(0, sep) : inner;
           const cite = sep > -1 ? inner.slice(sep + 3) : '';
           return `<div class="article-quote"><blockquote>${quote}</blockquote>${cite ? `<cite class="mono">${cite}</cite>` : ''}</div>`;
@@ -61,7 +61,7 @@
         }
         if (block.startsWith('[image:')) {
           const inner = block.slice(7).replace(/\]$/, '');
-          const sep = inner.indexOf(' | ');
+          const sep = inner.search(/ [*|] /);
           const url = sep > -1 ? inner.slice(0, sep).trim() : inner.trim();
           const cap = sep > -1 ? inner.slice(sep + 3).trim() : '';
           return `<div class="article-image-full"><img src="${url}" alt="${cap}" /><span class="article-image-caption mono">${cap}</span></div>`;
@@ -105,6 +105,13 @@
                 <div class="article-content-main">
                   <p class="article-lead">${article.subtitle || article.excerpt}</p>
                   ${parseContent(article.content)}
+                  ${article.sources && article.sources.length ? `
+                  <div class="article-sources">
+                    <span class="article-sources-label mono">Sources</span>
+                    <ol class="article-sources-list">
+                      ${article.sources.map(s => `<li>${s}</li>`).join('')}
+                    </ol>
+                  </div>` : ''}
                 </div>
                 <aside class="article-sidebar">
                   <div class="sidebar-card">
