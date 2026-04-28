@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css?v=10" />
-  <link rel="stylesheet" href="assets/css/article.css?v=7" />
+  <link rel="stylesheet" href="assets/css/article.css?v=8" />
 </head>
 <body>
 
@@ -64,7 +64,7 @@
           const sep = inner.search(/ [*|] /);
           const url = sep > -1 ? inner.slice(0, sep).trim() : inner.trim();
           const cap = sep > -1 ? inner.slice(sep + 3).trim() : '';
-          return `<div class="article-image-full"><img src="${url}" alt="${cap}" /><span class="article-image-caption mono">${cap}</span></div>`;
+          return `<div class="article-image-full"><img src="${url}" alt="${cap}" referrerpolicy="no-referrer" crossorigin="anonymous" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" /><div class="article-image-error mono" style="display:none">Image non disponible — <a href="${url}" target="_blank" rel="noopener" style="color:var(--accent)">${url.length > 60 ? url.slice(0,60)+'…' : url}</a></div><span class="article-image-caption mono">${cap}</span></div>`;
         }
         return `<p>${block.replace(/\n/g, '<br>')}</p>`;
       }).join('');
@@ -86,7 +86,7 @@
         page.innerHTML = `
           <header class="article-hero${article.imageMode === 'portrait' ? ' article-hero--portrait' : ''}">
             <div class="article-hero-bg">
-              ${article.image ? `<img src="${article.image}" alt="" style="object-position:${posX}% ${posY}%" />` : ''}
+              ${article.image ? `<img src="${article.image}" alt="" style="object-position:${posX}% ${posY}%" referrerpolicy="no-referrer" crossorigin="anonymous" />` : ''}
               <div class="article-hero-overlay"></div>
             </div>
             <div class="container">
