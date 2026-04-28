@@ -358,6 +358,53 @@ dropArea.addEventListener('dragover', e => { e.preventDefault(); dropArea.style.
 dropArea.addEventListener('dragleave', () => { dropArea.style.borderColor = ''; });
 dropArea.addEventListener('drop', e => { e.preventDefault(); dropArea.style.borderColor = ''; handleImageFile(e.dataTransfer.files[0]); });
 
+/* ── inline image insert for content editor ── */
+let insertImgFile = null;
+
+$('insertImgFile').addEventListener('change', e => {
+  insertImgFile = e.target.files[0] || null;
+  $('insertImgName').textContent = insertImgFile ? insertImgFile.name : 'Aucun fichier sélectionné';
+});
+
+$('insertImgBtn').addEventListener('click', () => {
+  $('insertImgPanel').style.display = 'block';
+  insertImgFile = null;
+  $('insertImgName').textContent = 'Aucun fichier sélectionné';
+  $('insertImgCaption').value = '';
+  $('insertImgFile').value = '';
+});
+
+$('insertImgCancel').addEventListener('click', () => {
+  $('insertImgPanel').style.display = 'none';
+});
+
+$('insertImgConfirm').addEventListener('click', async () => {
+  if (!insertImgFile) { toast('Choisissez une image d\'abord', 'error'); return; }
+  const btn = $('insertImgConfirm');
+  btn.textContent = 'Upload…'; btn.disabled = true;
+  try {
+    const path = await uploadToGitHub(insertImgFile, 'assets/images', 'image');
+    const caption = $('insertImgCaption').value.trim();
+    const tag = caption ? `[image: ${path} * ${caption}]` : `[image: ${path}]`;
+    const ta = $('aContent');
+    const start = ta.selectionStart;
+    const before = ta.value.slice(0, start);
+    const after = ta.value.slice(start);
+    const prefix = before.length === 0 ? '' : (before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n');
+    const suffix = after.length === 0 ? '' : (after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n');
+    ta.value = before + prefix + tag + suffix + after;
+    const pos = before.length + prefix.length + tag.length;
+    ta.setSelectionRange(pos, pos);
+    ta.focus();
+    $('insertImgPanel').style.display = 'none';
+    toast('Image insérée dans le contenu !', 'success');
+  } catch(e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.textContent = 'Uploader & insérer'; btn.disabled = false;
+  }
+});
+
 /* save article */
 $('saveArticleBtn').addEventListener('click', async () => {
   const title = $('aTitle').value.trim();
