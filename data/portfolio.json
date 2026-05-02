@@ -1,6 +1,6 @@
 {
   "kpis": {
-    "ytd": "26%",
+    "ytd": "42.07%",
     "ytdPositive": true,
     "oneYear": "+34.2%",
     "oneYearPositive": true,
@@ -186,8 +186,12 @@
     }
   },
   "monthlyReturns": {
-    "labels": [],
-    "values": []
+    "labels": [
+      "Mai 2026"
+    ],
+    "values": [
+      17.43
+    ]
   },
   "allocationByAsset": [
     {
@@ -203,12 +207,12 @@
       "value": 14
     },
     {
-      "label": "E-comm",
+      "label": "ETF",
       "value": 11
     },
     {
-      "label": "ETF",
-      "value": 11
+      "label": "E-comm",
+      "value": 10
     }
   ],
   "allocationByGeo": [
@@ -247,8 +251,8 @@
       "quantity": 4,
       "weight": "0.8%",
       "entryPrice": "$50",
-      "currentPrice": "$199,03",
-      "pnlPct": "+298.1%",
+      "currentPrice": "$198,45",
+      "pnlPct": "+296.9%",
       "positive": true
     },
     {
@@ -262,8 +266,8 @@
       "quantity": 28,
       "weight": "11.6%",
       "entryPrice": "$280.15",
-      "currentPrice": "$415,64",
-      "pnlPct": "+48.4%",
+      "currentPrice": "$414,44",
+      "pnlPct": "+47.9%",
       "positive": true
     },
     {
@@ -275,10 +279,10 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 53,
-      "weight": "20.2%",
+      "weight": "20.4%",
       "entryPrice": "$130.20",
-      "currentPrice": "$380,53",
-      "pnlPct": "+192.3%",
+      "currentPrice": "$383,22",
+      "pnlPct": "+194.3%",
       "positive": true
     },
     {
@@ -290,10 +294,10 @@
       "pe": null,
       "dividendYield": null,
       "quantity": 10,
-      "weight": "14.4%",
+      "weight": "14.3%",
       "entryPrice": "€620.00",
-      "currentPrice": "$1 439,22",
-      "pnlPct": "+132.1%",
+      "currentPrice": "$1 427,02",
+      "pnlPct": "+130.2%",
       "positive": true
     },
     {
@@ -307,8 +311,8 @@
       "quantity": 39,
       "weight": "10.5%",
       "entryPrice": "$185.40",
-      "currentPrice": "$270,15",
-      "pnlPct": "+45.7%",
+      "currentPrice": "$268,26",
+      "pnlPct": "+44.7%",
       "positive": true
     },
     {
@@ -322,8 +326,8 @@
       "quantity": 173,
       "weight": "11.1%",
       "entryPrice": "$42.10",
-      "currentPrice": "$64,31",
-      "pnlPct": "+52.8%",
+      "currentPrice": "$64,13",
+      "pnlPct": "+52.3%",
       "positive": true
     },
     {
@@ -337,8 +341,8 @@
       "quantity": 217,
       "weight": "31.3%",
       "entryPrice": "$18.90",
-      "currentPrice": "$144,01",
-      "pnlPct": "+662.0%",
+      "currentPrice": "$144,07",
+      "pnlPct": "+662.3%",
       "positive": true
     },
     {
