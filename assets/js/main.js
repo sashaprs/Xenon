@@ -64,9 +64,10 @@ function renderArticles(articles) {
     const posX = a.imagePosX !== undefined ? a.imagePosX : 50;
     const posY = a.imagePosY !== undefined ? a.imagePosY : 50;
     card.innerHTML = `
-      <div class="article-image${a.image ? '' : ' no-img'}${a.imageMode === 'portrait' ? ' img-portrait' : ''}">
+      <div class="article-image${a.image ? '' : ' no-img'}">
         ${a.image ? `<img src="${a.image}" alt="${a.title}" style="object-position:${posX}% ${posY}%" />` : ''}
         <div class="article-image-overlay"></div>
+        ${a.featured ? '<span class="article-featured-badge mono">À la une</span>' : ''}
       </div>
       <div class="article-content">
         <div class="article-meta">
@@ -75,7 +76,7 @@ function renderArticles(articles) {
         </div>
         <h3 class="article-title">${a.title}</h3>
         <p class="article-excerpt">${a.excerpt}</p>
-        <a href="article.html?id=${a.id}" class="article-read mono">${a.featured ? "Lire l'article →" : 'Lire →'}</a>
+        <a href="article.html?id=${a.id}" class="article-read mono">Lire →</a>
       </div>`;
     grid.appendChild(card);
     observe(card);
