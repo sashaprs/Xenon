@@ -64,7 +64,7 @@ function renderArticles(articles) {
     const posX = a.imagePosX !== undefined ? a.imagePosX : 50;
     const posY = a.imagePosY !== undefined ? a.imagePosY : 50;
     card.innerHTML = `
-      <div class="article-image${a.image ? '' : ' no-img'}">
+      <div class="article-image${a.image ? '' : ' no-img'}${a.imageMode === 'portrait' ? ' img-portrait' : ''}">
         ${a.image ? `<img src="${a.image}" alt="${a.title}" style="object-position:${posX}% ${posY}%" />` : ''}
         <div class="article-image-overlay"></div>
         ${a.featured ? '<span class="article-featured-badge mono">À la une</span>' : ''}
