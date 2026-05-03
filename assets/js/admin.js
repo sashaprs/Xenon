@@ -1101,6 +1101,7 @@ async function loadAboutForm() {
     $('abName').value = ab.name || '';
     $('abRole').value = ab.role || '';
     $('abText').value = ab.text || '';
+    $('abLinkedin').value = ab.linkedin || '';
     if (ab.mode) setAbMode(ab.mode);
     if (ab.posX !== undefined) abPosX = ab.posX;
     if (ab.posY !== undefined) abPosY = ab.posY;
@@ -1110,7 +1111,7 @@ async function loadAboutForm() {
 
 $('saveAboutBtn').addEventListener('click', async () => {
   const photo = abStoredUrl || $('abImageUrl').value.trim();
-  const about = { photo, mode: abMode, posX: Math.round(abPosX), posY: Math.round(abPosY), name: $('abName').value.trim(), role: $('abRole').value.trim(), text: $('abText').value.trim() };
+  const about = { photo, mode: abMode, posX: Math.round(abPosX), posY: Math.round(abPosY), name: $('abName').value.trim(), role: $('abRole').value.trim(), text: $('abText').value.trim(), linkedin: $('abLinkedin').value.trim() };
   $('saveAboutBtn').textContent = 'Publication…';
   $('saveAboutBtn').disabled = true;
   try {

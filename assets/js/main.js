@@ -405,6 +405,16 @@ function renderAbout(about) {
   if (nameEl) nameEl.textContent = about.name || '';
   if (roleEl) roleEl.textContent = about.role || '';
   if (textEl) textEl.textContent = about.text || '';
+  const linkedinEl = document.getElementById('aboutLinkedin');
+  if (linkedinEl) {
+    if (about.linkedin) {
+      const url = about.linkedin.startsWith('http') ? about.linkedin : 'https://' + about.linkedin;
+      linkedinEl.href = url;
+      linkedinEl.style.display = 'inline-flex';
+    } else {
+      linkedinEl.style.display = 'none';
+    }
+  }
 }
 
 /* ─── Bootstrap ────────────────────────────────────────────────── */
