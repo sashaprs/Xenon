@@ -1,0 +1,61 @@
+/* ─── Récit 3D de l'accueil ────────────────────────────────────── */
+.story { position: relative; overflow-anchor: none; }
+.story-track { position: absolute; inset: 0; }
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--black);
+}
+.story-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.story:not(.is-3d) canvas, .story.is-3d .hero-grid { display: none; }
+.story-pin {
+  position: absolute;
+  left: 0; top: 0;
+  opacity: 0;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  text-shadow: 0 0 14px #000;
+}
+
+.story-step { position: relative; min-height: 135vh; min-height: 135svh; padding: 0 clamp(20px, 8vw, 130px); }
+.story-inner {
+  position: sticky;
+  top: 0;
+  max-width: 760px;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 90px 0 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+.story .hero-title { font-size: clamp(40px, 6.6vw, 86px); margin-bottom: 34px; }
+.story-kind { color: var(--accent); font-size: 15px; font-weight: 400; margin-bottom: 16px; }
+.story-title {
+  font-size: clamp(28px, 3.3vw, 48px);
+  font-weight: 300;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  max-width: 13em;
+  text-wrap: balance;
+}
+.story-text { margin: 20px 0 34px; max-width: 31em; font-size: 17px; font-weight: 400; color: rgba(240,240,240,0.85); }
+.story .btn-primary, .story .btn-ghost { display: inline-flex; align-items: center; min-height: 48px; font-size: 15px; letter-spacing: 0; }
+.story .btn-ghost { color: var(--white); border-color: rgba(255,255,255,0.3); background: rgba(8,8,8,0.55); }
+.story .btn-ghost:hover { border-color: var(--white); }
+.story :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+.story-market .story-inner { max-width: none; align-items: center; text-align: center; justify-content: flex-start; padding-top: 14vh; }
+.story-market .story-title { max-width: none; font-size: clamp(36px, 5vw, 68px); }
+
+@media (max-width: 759px) {
+  .story-inner { justify-content: flex-end; padding-bottom: 44px; }
+  .story-market .story-inner { justify-content: flex-start; padding-top: 18vh; }
+  .story-text { font-size: 16px; margin-bottom: 26px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .story .btn-primary, .story .btn-ghost { padding: 0 20px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

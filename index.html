@@ -6,8 +6,9 @@
   <title>Portfolio — Xenon</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css?v=14" />
+  <link rel="stylesheet" href="assets/css/hero.css?v=1" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -34,43 +35,51 @@
     <a href="#contact" class="mobile-link">Contact</a>
   </div>
 
-  <!-- Hero -->
-  <section class="hero" id="home">
-    <div class="hero-grid"></div>
-    <div class="hero-inner">
-      <h1 class="hero-title">
-        Thinking at the<br />
-        <span class="hero-title-accent">intersection</span><br />
-        of markets &amp; geopolitics.
-      </h1>
-      <div class="hero-cta">
-        <a href="#articles" class="btn-primary">Lire les articles</a>
-        <a href="#reports" class="btn-ghost">Voir les rapports</a>
-      </div>
-    </div>
-    <div class="hero-scroll mono">scroll ↓</div>
-  </section>
+  <!-- Récit 3D : accueil, articles, marché -->
+  <div class="story" id="story">
+    <div class="story-track" aria-hidden="true"><div class="story-stage">
+      <div class="hero-grid"></div>
+      <canvas id="scene"></canvas>
+      <div class="story-pin" id="scenePin"></div>
+    </div></div>
 
-  <!-- Articles -->
-  <section class="section" id="articles">
+    <section class="story-step" id="home" data-hero data-geo="22,28">
+      <div class="story-inner">
+        <h1 class="hero-title" lang="en">
+          Thinking at the<br />
+          <span class="hero-title-accent">intersection</span><br />
+          of markets &amp;&nbsp;geopolitics.
+        </h1>
+        <div class="hero-cta">
+          <a href="#articles" class="btn-primary">Lire les articles</a>
+          <a href="#reports" class="btn-ghost">Voir les rapports</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rempli par main.js depuis data/articles.json -->
+    <div id="articles"></div>
+
+    <section class="story-step story-market" id="reports" data-market>
+      <div class="story-inner">
+        <h2 class="story-title">Rapports financiers</h2>
+        <p class="story-text">Performance, composition, allocation et reporting du portefeuille.</p>
+        <div class="hero-cta"><a href="#portefeuille" class="btn-primary">Voir le portefeuille</a></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Articles plus anciens : affiché seulement au-delà des quatre premiers -->
+  <section class="section" id="moreArticles" hidden>
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag mono">01 — Articles</span>
-        <h2 class="section-title">Dernières publications</h2>
-      </div>
-      <div class="articles-grid" id="articlesGrid">
-        <div class="articles-loading mono">Chargement…</div>
-      </div>
+      <div class="section-header"><h2 class="section-title">Autres publications</h2></div>
+      <div class="articles-grid" id="articlesGrid"></div>
     </div>
   </section>
 
   <!-- Reports -->
-  <section class="section section-dark" id="reports">
+  <section class="section section-dark" id="portefeuille">
     <div class="container">
-      <div class="section-header">
-        <span class="section-tag mono">02 — Finance</span>
-        <h2 class="section-title">Rapports financiers</h2>
-      </div>
 
       <div class="tabs">
         <button class="tab active" data-tab="performance">Performance</button>
@@ -211,6 +220,8 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=14"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="assets/js/hero.js?v=1" defer></script>
+  <script src="assets/js/main.js?v=15"></script>
 </body>
 </html>

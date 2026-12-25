@@ -53,6 +53,64 @@ async function fetchLivePrice(ticker) {
   } catch { return null; }
 }
 
+/* ─── Récit 3D : un lieu par article ───────────────────────────── */
+const STORY_MAX = 4;
+/* Lieu choisi à la main pour un article (id → [lat, lon, nom]) */
+const ARTICLE_PLACES = {
+  10: [26.6, 56.3, "Détroit d'Ormuz"],
+  9:  [48.86, 2.35, 'Paris'],
+  8:  [29.4, 48, 'Golfe Persique'],
+  7:  [51.5, -0.1, 'Londres'],
+};
+/* Sinon, premier mot reconnu dans le titre puis dans l'extrait */
+const PLACE_WORDS = [
+  [/ormuz|iran/i, [26.6, 56.3, "Détroit d'Ormuz"]],
+  [/ta[iï]wan/i, [25, 121.5, 'Taïwan']],
+  [/ukrain/i, [50.45, 30.5, 'Kyiv']],
+  [/russ/i, [55.75, 37.6, 'Moscou']],
+  [/isra[eë]l|gaza|palestin/i, [31.8, 35.2, 'Proche-Orient']],
+  [/duba[iï]|[eé]mirats/i, [25.2, 55.3, 'Dubaï']],
+  [/saoudi/i, [24.7, 46.7, 'Riyad']],
+  [/chin(e|ois)/i, [39.9, 116.4, 'Pékin']],
+  [/japon/i, [35.7, 139.7, 'Tokyo']],
+  [/\binde\b|indien/i, [28.6, 77.2, 'New Delhi']],
+  [/br[eé]sil/i, [-23.5, -46.6, 'São Paulo']],
+  [/royaume-uni|britanni|londres/i, [51.5, -0.1, 'Londres']],
+  [/allema/i, [52.5, 13.4, 'Berlin']],
+  [/bce|europ[eé]/i, [50.85, 4.35, 'Bruxelles']],
+  [/[eé]tats-unis|am[eé]ricain|\bfed\b|trump|wall street/i, [40.7, -74, 'New York']],
+];
+function placeOf(a) {
+  if (ARTICLE_PLACES[a.id]) return ARTICLE_PLACES[a.id];
+  for (const txt of [a.title, a.excerpt]) {
+    const hit = PLACE_WORDS.find(([re]) => re.test(txt || ''));
+    if (hit) return hit[1];
+  }
+  return [48.86, 2.35, 'Paris'];
+}
+
+function renderStory(articles) {
+  const box = document.getElementById('articles');
+  if (!box) return;
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; if (txt) e.textContent = txt; return e; };
+  box.replaceChildren(...articles.map(a => {
+    const [lat, lon, name] = placeOf(a);
+    const step = el('section', 'story-step');
+    step.dataset.geo = `${lat},${lon}`;
+    step.dataset.place = name;
+    const inner = el('div', 'story-inner');
+    const cta = el('div', 'hero-cta');
+    const link = el('a', 'btn-primary', "Lire l'article");
+    link.href = `article.html?id=${encodeURIComponent(a.id)}`;
+    link.setAttribute('aria-label', `Lire l'article : ${a.title}`);
+    cta.append(link);
+    inner.append(el('p', 'story-kind', `${a.sector}, ${a.date}`), el('h2', 'story-title', a.title), el('p', 'story-text', a.excerpt), cta);
+    step.append(inner);
+    return step;
+  }));
+  window.xenonHero?.refresh();
+}
+
 /* ─── Render articles ──────────────────────────────────────────── */
 function renderArticles(articles) {
   const grid = document.getElementById('articlesGrid');
@@ -426,16 +484,28 @@ async function init() {
       fetch('data/about.json').then(r => r.json()).catch(() => ({})),
     ]);
     window._portfolio = portfolio;
-    renderArticles(articles);
+    renderStory(articles.slice(0, STORY_MAX));
+    if (articles.length > STORY_MAX) {
+      document.getElementById('moreArticles').hidden = false;
+      renderArticles(articles.slice(STORY_MAX));
+    }
     renderKPIs(portfolio.kpis);
     renderHoldings(portfolio.holdings);
     initPerformanceCharts(portfolio);
     renderReporting(portfolio.reports || []);
     renderAbout(about);
     document.querySelectorAll('.section-header, .chart-card').forEach(observe);
+    /* le récit vient de changer la hauteur de page : on se recale sur l'ancre */
+    const anchor = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+    if (anchor) {
+      const align = () => anchor.scrollIntoView({ behavior: 'instant' });
+      align();
+      if (document.readyState !== 'complete') window.addEventListener('load', () => requestAnimationFrame(align), { once: true });
+    }
   } catch (e) {
     console.error('Data load failed', e);
     const g = document.getElementById('articlesGrid');
+    document.getElementById('moreArticles')?.removeAttribute('hidden');
     if (g) g.innerHTML = '<p class="mono" style="color:var(--muted);padding:20px">Erreur de chargement.</p>';
   }
 }
