@@ -55,40 +55,6 @@ async function fetchLivePrice(ticker) {
 
 /* ─── Récit 3D : un lieu par article ───────────────────────────── */
 const STORY_MAX = 4;
-/* Lieu choisi à la main pour un article (id → [lat, lon, nom]) */
-const ARTICLE_PLACES = {
-  10: [26.6, 56.3, "Détroit d'Ormuz"],
-  9:  [48.86, 2.35, 'Paris'],
-  8:  [29.4, 48, 'Golfe Persique'],
-  7:  [51.5, -0.1, 'Londres'],
-};
-/* Sinon, premier mot reconnu dans le titre puis dans l'extrait */
-const PLACE_WORDS = [
-  [/ormuz|iran/i, [26.6, 56.3, "Détroit d'Ormuz"]],
-  [/ta[iï]wan/i, [25, 121.5, 'Taïwan']],
-  [/ukrain/i, [50.45, 30.5, 'Kyiv']],
-  [/russ/i, [55.75, 37.6, 'Moscou']],
-  [/isra[eë]l|gaza|palestin/i, [31.8, 35.2, 'Proche-Orient']],
-  [/duba[iï]|[eé]mirats/i, [25.2, 55.3, 'Dubaï']],
-  [/saoudi/i, [24.7, 46.7, 'Riyad']],
-  [/chin(e|ois)/i, [39.9, 116.4, 'Pékin']],
-  [/japon/i, [35.7, 139.7, 'Tokyo']],
-  [/\binde\b|indien/i, [28.6, 77.2, 'New Delhi']],
-  [/br[eé]sil/i, [-23.5, -46.6, 'São Paulo']],
-  [/royaume-uni|britanni|londres/i, [51.5, -0.1, 'Londres']],
-  [/allema/i, [52.5, 13.4, 'Berlin']],
-  [/bce|europ[eé]/i, [50.85, 4.35, 'Bruxelles']],
-  [/[eé]tats-unis|am[eé]ricain|\bfed\b|trump|wall street/i, [40.7, -74, 'New York']],
-];
-function placeOf(a) {
-  if (ARTICLE_PLACES[a.id]) return ARTICLE_PLACES[a.id];
-  for (const txt of [a.title, a.excerpt]) {
-    const hit = PLACE_WORDS.find(([re]) => re.test(txt || ''));
-    if (hit) return hit[1];
-  }
-  return [48.86, 2.35, 'Paris'];
-}
-
 function renderStory(articles) {
   const box = document.getElementById('articles');
   if (!box) return;
@@ -109,6 +75,42 @@ function renderStory(articles) {
     return step;
   }));
   window.xenonHero?.refresh();
+}
+
+/* ─── Portefeuille en relief ───────────────────────────────────── */
+function renderTowers(holdings) {
+  const num = s => { const v = parseFloat(String(s ?? '').replace('−', '-').replace(',', '.').replace(/[^0-9.\-]/g, '')); return Number.isFinite(v) ? v : null; };
+  const lines = holdings.map(h => {
+    const geo = COUNTRY_GEO[h.country];
+    return { name: h.name, ticker: h.ticker, sector: h.sector || 'Autre', country: h.country || 'Autre', countryName: geo?.[2] || h.country,
+      geo: geo && [geo[0], geo[1]], weight: num(h.weight) || 0, pnl: num(h.pnlPct),
+      pnlText: num(h.pnlPct) === null ? '' : `${num(h.pnlPct) < 0 ? '−' : '+'}${Math.abs(num(h.pnlPct)).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}\u00a0%` };
+  });
+  const held = lines.filter(l => l.weight > 0).sort((a, b) => b.weight - a.weight);
+  if (held.length < 2) return;
+  const fmt = (v, d = 0) => `${v.toLocaleString('fr-FR', { maximumFractionDigits: d })}\u00a0%`;
+  const total = held.reduce((s, l) => s + l.weight, 0);
+  const group = key => { const g = {}; held.forEach(l => { g[l[key]] = (g[l[key]] || 0) + l.weight; }); return Object.entries(g).sort((a, b) => b[1] - a[1]); };
+  const sectors = group('sector'), countries = group('countryName');
+  const top3 = held.slice(0, 3).reduce((s, l) => s + l.weight, 0) / total * 100;
+  const missing = lines.filter(l => !l.weight).map(l => l.name);
+  const fill = (id, title, text, cta) => {
+    const sec = document.getElementById(id);
+    if (!sec) return;
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; return e; };
+    const kids = [el('h2', 'story-title', title), el('p', 'story-text', text)];
+    if (cta) { const w = el('div', 'hero-cta', ''), a = el('a', 'btn-primary', cta); a.href = '#portefeuille'; w.append(a); kids.push(w); }
+    sec.firstElementChild.replaceChildren(...kids);
+    sec.hidden = false;
+  };
+  fill('towerPositions', `${held[0].name} pèse ${fmt(held[0].weight, 1)} du portefeuille`,
+    `La hauteur donne le poids, le vert la plus-value depuis l'achat. Les trois premières lignes font ${fmt(top3)} du total.${missing.length ? ` Sans cours enregistré : ${missing.join(', ')}.` : ''}`);
+  fill('towerSectors', sectors.length > 1 ? `${sectors[0][0]} et ${sectors[1][0]}\u00a0: ${fmt((sectors[0][1] + sectors[1][1]) / total * 100)} du total` : `Tout en ${sectors[0][0]}`,
+    'Les mêmes lignes, empilées par secteur.');
+  fill('towerCountries', `${countries[0][0]}\u00a0: ${fmt(countries[0][1] / total * 100)} du portefeuille`,
+    `Chaque tour réunit les lignes d'un même pays.${held.some(l => /etf/i.test(l.sector + l.name)) ? ' Les ETF sont comptés dans leur pays de cotation.' : ''}`, 'Voir le détail');
+  window._towers = lines;
+  if (window.xenonHero) { window.xenonHero.setPortfolio(lines); window.xenonHero.refresh(); }
 }
 
 /* ─── Render articles ──────────────────────────────────────────── */
@@ -491,6 +493,7 @@ async function init() {
     }
     renderKPIs(portfolio.kpis);
     renderHoldings(portfolio.holdings);
+    renderTowers(portfolio.holdings);
     initPerformanceCharts(portfolio);
     renderReporting(portfolio.reports || []);
     renderAbout(about);

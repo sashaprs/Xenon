@@ -1,0 +1,28 @@
+/* ─── Page article avec globe ──────────────────────────────────── */
+.article-page { padding-top: 0; }
+.doc { position: relative; }
+.doc-track { position: absolute; inset: 0; }
+.doc-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--black); }
+.doc-stage canvas { display: block; width: 100%; height: 100%; }
+.doc:not(.is-3d) .doc-track { display: none; }
+
+.doc-col { position: relative; width: min(620px, 47vw); margin-left: clamp(24px, 6vw, 110px); padding-bottom: 90px; }
+.doc:not(.is-3d) .doc-col { margin-inline: auto; }
+.doc-head { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 100px 0 60px; }
+.doc-head .article-hero-title { font-size: clamp(30px, 3.6vw, 52px); text-wrap: balance; }
+.doc .article-content-main { max-width: none; }
+.doc .article-content-main p:not(.article-lead) { color: rgba(240,240,240,0.82); text-align: left; font-size: 16.5px; }
+.doc .article-image-full.doc-portrait img { height: 460px; object-fit: contain; object-position: left center !important; }
+.doc-related { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--border2); display: flex; flex-direction: column; gap: 18px; }
+.doc-related .sidebar-related-link { font-size: 15px; color: rgba(240,240,240,0.75); }
+
+@media (max-width: 899px) {
+  /* Petit écran : le globe reste dans un bandeau en haut, le texte défile dessous */
+  .doc.is-3d .doc-track { position: sticky; inset: auto; top: 0; z-index: 5; }
+  .doc-stage { position: relative; height: 38vh; height: 38svh; border-bottom: 1px solid var(--border2); }
+  .doc-col { width: auto; margin: 0; padding: 0 20px 72px; }
+  .doc-head { min-height: 0; padding: 36px 0 32px; }
+  .doc:not(.is-3d) .doc-head { padding-top: 100px; }
+  .doc-head .article-hero-title { font-size: 30px; }
+  .doc [data-beat] { scroll-margin-top: 42svh; }
+}

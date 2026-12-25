@@ -9,6 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/css/style.css?v=11" />
   <link rel="stylesheet" href="assets/css/article.css?v=9" />
+  <link rel="stylesheet" href="assets/css/hero.css?v=2" />
+  <link rel="stylesheet" href="assets/css/article3d.css?v=1" />
 </head>
 <body>
 
@@ -40,6 +42,10 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+  <script src="assets/js/hero.js?v=2" defer></script>
+  <script src="assets/js/places.js?v=1" defer></script>
+  <script src="assets/js/article3d.js?v=1" defer></script>
   <script>
     /* simple markdown-ish parser */
     function parseContent(text) {
@@ -83,60 +89,44 @@
 
         const posX = article.imagePosX !== undefined ? article.imagePosX : 50;
         const posY = article.imagePosY !== undefined ? article.imagePosY : 20;
+        const lead = article.subtitle || article.excerpt;
         page.innerHTML = `
-          <header class="article-hero${article.imageMode === 'portrait' ? ' article-hero--portrait' : ''}">
-            <div class="article-hero-bg">
-              ${article.image ? `<img src="${article.image}" alt="" style="object-position:${posX}% ${posY}%" referrerpolicy="no-referrer" crossorigin="anonymous" />` : ''}
-              <div class="article-hero-overlay"></div>
-            </div>
-            <div class="container">
-              <div class="article-breadcrumb mono"><a href="index.html#articles">← Articles</a></div>
-              <div class="article-hero-meta">
-                <span class="article-tag">${article.sector}</span>
-                <span class="article-date mono">${article.date}</span>
-              </div>
-              <h1 class="article-hero-title">${article.title}</h1>
-            </div>
-          </header>
-
-          <div class="article-body">
-            <div class="container">
-              <div class="article-layout">
-                <div class="article-content-main">
-                  <p class="article-lead">${article.subtitle || article.excerpt}</p>
-                  ${parseContent(article.content)}
-                  ${article.sources && article.sources.length ? `
-                  <div class="article-sources">
-                    <span class="article-sources-label mono">Sources</span>
-                    <ol class="article-sources-list">
-                      ${article.sources.map(s => `<li>${s}</li>`).join('')}
-                    </ol>
-                  </div>` : ''}
+          <div class="doc" id="doc">
+            <div class="doc-track" aria-hidden="true"><div class="doc-stage"><canvas id="docScene"></canvas><div class="story-pin" id="docPin"></div></div></div>
+            <article class="doc-col">
+              <header class="doc-head" data-doc-hero>
+                <div class="article-breadcrumb mono"><a href="index.html#articles">← Articles</a></div>
+                <div class="article-hero-meta">
+                  <span class="article-tag">${article.sector}</span>
+                  <span class="article-date mono">${article.date}</span>
                 </div>
-                <aside class="article-sidebar">
-                  <div class="sidebar-card">
-                    <span class="sidebar-label mono">Secteur</span>
-                    <div class="sidebar-tags"><span class="article-tag">${article.sector}</span></div>
-                  </div>
-                  <div class="sidebar-card">
-                    <span class="sidebar-label mono">Date</span>
-                    <p class="sidebar-author mono">${article.date}</p>
-                  </div>
-                  ${related.length ? `
-                  <div class="sidebar-card">
-                    <span class="sidebar-label mono">Articles liés</span>
-                    <div class="sidebar-related">
-                      ${related.map(r => `
-                        <a href="article.html?id=${r.id}" class="sidebar-related-link">
-                          <span class="sidebar-related-tag mono">${r.sector}</span>
-                          ${r.title}
-                        </a>`).join('')}
-                    </div>
-                  </div>` : ''}
-                </aside>
+                <h1 class="article-hero-title">${article.title}</h1>
+              </header>
+              <div class="article-content-main" id="docBody">
+                <p class="article-lead">${lead}</p>
+                ${article.image ? `<div class="article-image-full${article.imageMode === 'portrait' ? ' doc-portrait' : ''}"><img src="${article.image}" alt="" style="object-position:${posX}% ${posY}%" referrerpolicy="no-referrer" crossorigin="anonymous" /></div>` : ''}
+                ${parseContent(article.content)}
+                ${article.sources && article.sources.length ? `
+                <div class="article-sources">
+                  <span class="article-sources-label mono">Sources</span>
+                  <ol class="article-sources-list">
+                    ${article.sources.map(s => `<li>${s}</li>`).join('')}
+                  </ol>
+                </div>` : ''}
               </div>
-            </div>
+              ${related.length ? `
+              <aside class="doc-related">
+                <span class="sidebar-label mono">Articles liés</span>
+                ${related.map(r => `
+                  <a href="article.html?id=${r.id}" class="sidebar-related-link">
+                    <span class="sidebar-related-tag mono">${r.sector}</span>
+                    ${r.title}
+                  </a>`).join('')}
+              </aside>` : ''}
+            </article>
           </div>`;
+        window._article = article;
+        document.dispatchEvent(new Event('article:ready'));
       } catch(e) {
         page.innerHTML = '<p class="mono" style="padding:120px 40px;color:var(--muted)">Erreur de chargement.</p>';
       }
