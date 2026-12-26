@@ -102,16 +102,17 @@ const pct=(x,d=1)=>x.toLocaleString(document.documentElement.lang==='en'?'en-GB'
 function setPortfolio(items){if(vox){scene.remove(vox);vox.geometry.dispose();vox.material.dispose();vox=null}tags.forEach(x=>x.el.remove());tags=[];
  const L_=items.filter(x=>x.weight>0).sort((a,b)=>b.weight-a.weight);if(!L_.length)return;const tot=L_.reduce((a,x)=>a+x.weight,0);
  const grp=key=>{const m=new Map();L_.forEach(x=>{const k=x[key];if(!m.has(k))m.set(k,{k,w:0,ref:x});m.get(k).w+=x.weight});return[...m.values()].sort((a,b)=>b.w-a.w)};
- const se_=grp('sector'),co=grp('country'),ctr=(i,len)=>(i-(len-1)/2)*(L_.length/len),A1=[],A2=[],A3=[],P0=[],off={};let cnt=0;
+ const se_=grp('sector'),co=grp('country'),ctr=(i,len)=>(i-(len-1)/2)*(L_.length/len),A1=[],A2=[],A3=[],P0=[],off={},A4=[],BY=-1.02,cell=v=>[(v%FT+.5)/FT-.5,(Math.floor(v%(FT*FT)/FT)+.5)/FT-.5];let cnt=0;
  L_.forEach((x,i)=>{const c=Math.max(FT,Math.round(x.weight/tot*NV)),lay=c/(FT*FT),si=se_.findIndex(g=>g.k===x.sector),sk='s'+x.sector,ck='c'+x.country,sb=off[sk]||0,cb=off[ck]||0,cd=x.geo?dirOf(...x.geo):null;
   const tone=x.pnl==null?0:x.pnl<0?-cl(-x.pnl/60,.25,1):cl(Math.log1p(x.pnl/100)/Math.log(4.2),.06,1);x.lay=lay;x.ci=ctr(i,L_.length);
-  for(let v=0;v<c;v++){const l=Math.floor(v/(FT*FT)),f=v%(FT*FT);A1.push(x.ci,ctr(si,se_.length),l,l+sb);A2.push((f%FT+.5)/FT-.5,(Math.floor(f/FT)+.5)/FT-.5,tone,rd());A3.push(cd?cd.x:0,cd?cd.y:-1,cd?cd.z:0,l+cb);P0.push((rd()-.5)*7,(rd()-.5)*3.6);cnt++}
-  off[sk]=sb+Math.ceil(lay)+1;off[ck]=cb+Math.ceil(lay)+1});
- const g=new T.InstancedBufferGeometry();g.index=box.index;g.setAttribute('position',box.attributes.position);g.setAttribute('normal',box.attributes.normal);[['a1',A1,4],['a2',A2,4],['a3',A3,4],['p0',P0,2]].forEach(([k,d,s])=>g.setAttribute(k,new T.InstancedBufferAttribute(new Float32Array(d),s)));g.instanceCount=cnt;
- vox=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:`attribute vec4 a1,a2,a3;attribute vec2 p0;uniform float t,Q,sp,fw;uniform mat3 rot;uniform vec3 L;varying vec3 vc;
+  // Chaque pile se remplit sans trou : la ligne suivante commence dans l'étage entamé par la précédente
+  for(let v=0;v<c;v++){const e=FT*FT;A1.push(x.ci,ctr(si,se_.length),Math.floor(v/e),Math.floor((sb+v)/e));A2.push(...cell(v),tone,rd());A4.push(...cell(sb+v),...cell(cb+v));A3.push(cd?cd.x:0,cd?cd.y:-1,cd?cd.z:0,Math.floor((cb+v)/e));P0.push((rd()-.5)*7,(rd()-.5)*3.6);cnt++}
+  off[sk]=sb+c;off[ck]=cb+c});const lay_=k=>Math.ceil(off[k]/(FT*FT));
+ const g=new T.InstancedBufferGeometry();g.index=box.index;g.setAttribute('position',box.attributes.position);g.setAttribute('normal',box.attributes.normal);[['a1',A1,4],['a2',A2,4],['a3',A3,4],['a4',A4,4],['p0',P0,2]].forEach(([k,d,s])=>g.setAttribute(k,new T.InstancedBufferAttribute(new Float32Array(d),s)));g.instanceCount=cnt;
+ vox=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,vertexShader:`attribute vec4 a1,a2,a3,a4;attribute vec2 p0;uniform float t,Q,sp,fw;uniform mat3 rot;uniform vec3 L;varying vec3 vc;
  void main(){float s=a2.w,d1=clamp(a1.z/52.,0.,1.)*.5+s*.08,q1=smoothstep(d1,d1+.42,Q),q2=smoothstep(s*.45,s*.45+.5,Q-1.),q3=smoothstep(s*.4,s*.4+.55,Q-2.);
- vec3 S0=vec3(p0.x,-1.05,p0.y),A=vec3(a1.x*sp+a2.x*fw,-1.05+a1.z*${LH},a2.y*fw),B=vec3(a1.y*sp+a2.x*fw,-1.05+a1.w*${LH},a2.y*fw);
- vec3 n=normalize(rot*a3.xyz),X=normalize(cross(vec3(0,1,0),n)),Z=cross(X,n);vec3 C=n*(1.+a3.w*${HC})+X*a2.x*.085+Z*a2.y*.085;
+ vec3 S0=vec3(p0.x,-1.05,p0.y),A=vec3(a1.x*sp+a2.x*fw,-1.02+a1.z*${LH},a2.y*fw),B=vec3(a1.y*sp+a4.x*fw,-1.02+a1.w*${LH},a4.y*fw);
+ vec3 n=normalize(rot*a3.xyz),X=normalize(cross(vec3(0,1,0),n)),Z=cross(X,n);vec3 C=n*(1.+a3.w*${HC})+X*a4.z*.085+Z*a4.w*.085;
  vec3 c=mix(mix(mix(S0,A,q1),B,q2),C,q3);float r1=sin(q1*3.14159),r2=sin(q2*3.14159),r3=sin(q3*3.14159);
  c+=r1*vec3(sin(s*50.)*.2,.25+s*.3,cos(s*70.)*.3)+r2*vec3(0.,.15+s*.55,.5*sin(s*60.))+r3*vec3(sin(s*50.)*.4,.4+s*.5,.5*cos(s*40.));
  float w=mix(fw/6.*.93,.085/6.*.95,q3),h=mix(${LH}*.84,${HC}*.9,q3);w*=smoothstep(0.,.25,q1);h*=smoothstep(0.,.25,q1);
@@ -121,9 +122,9 @@ function setPortfolio(items){if(vox){scene.remove(vox);vox.geometry.dispose();vo
  float li=.17+.75*max(dot(N,L),0.)+.34*max(N.z,0.)+.22*max(N.y,0.);li*=.82+.3*fract(s*7.);
  vc=b*li+lm*(r1+r2+r3)*.18*step(.6,s);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,fragmentShader:'varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.);}'}));vox.frustumCulled=false;vox.visible=false;scene.add(vox);
  if(!tagBox)return;const add=(st,pos,a,b,c)=>{const el=document.createElement('div');el.className='story-tag';[a,b,c].forEach((x,i)=>{if(x){const e=document.createElement(i?'span':'b');e.textContent=x;if(i===2)e.className=c[0]==='-'||c[0]==='−'?'negative':'positive';el.append(e)}});tagBox.append(el);tags.push({st,pos,el})};
- L_.forEach(x=>add(1,()=>q4.set(x.ci*U.sp.value,-1.05+x.lay*LH,0),x.ticker,pct(x.weight),x.pnlText));
- se_.forEach((g,i)=>add(2,()=>q4.set(ctr(i,se_.length)*U.sp.value,-1.05+(off['s'+g.k]-1)*LH,0),g.k,pct(g.w)));
- co.forEach(g=>g.ref.geo&&add(3,()=>q4.copy(dirOf(...g.ref.geo)).multiplyScalar(1.02+off['c'+g.k]*HC).applyQuaternion(G.quaternion),g.ref.countryName||g.k,pct(g.w)))}
+ L_.forEach(x=>add(1,()=>q4.set(x.ci*U.sp.value,BY+Math.ceil(x.lay)*LH,0),x.ticker,pct(x.weight),x.pnlText));
+ se_.forEach((g,i)=>add(2,()=>q4.set(ctr(i,se_.length)*U.sp.value,BY+lay_('s'+g.k)*LH,0),g.k,pct(g.w)));
+ co.forEach(g=>g.ref.geo&&add(3,()=>q4.copy(dirOf(...g.ref.geo)).multiplyScalar(1.02+lay_('c'+g.k)*HC).applyQuaternion(G.quaternion),g.ref.countryName||g.k,pct(g.w)))}
 const q4=V(0,0,0);
 
 /* Détroit d'Ormuz : côte au 1:10 M (Natural Earth) et trafic schématique */
