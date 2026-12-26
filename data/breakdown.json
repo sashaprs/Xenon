@@ -1,0 +1,39 @@
+{
+  "PLTR": {
+    "fr": { "title": "Palantir : l'État américain reste le premier client", "text": "Il apporte 41 % du chiffre d'affaires 2025, devant les entreprises américaines à 33 %." },
+    "en": { "title": "Palantir: the US government is still the largest customer", "text": "It brings in 41% of 2025 revenue, ahead of US companies at 33%." },
+    "source": { "fr": "Palantir, résultats annuels 2025", "en": "Palantir, full-year 2025 results", "url": "https://www.businesswire.com/news/home/20260201154946/en/Palantir-Reports-Q4-2025-U.S.-Comm-Revenue-Growth-of-137-YY-and-Revenue-Growth-of-70-YY-Issues-FY-2026-Revenue-Guidance-of-61-YY-and-U.S.-Comm-Revenue-Guidance-of-115-YY-Crushing-Consensus-Expectations" },
+    "unit": "M$", "total": 4475,
+    "segments": [
+      { "fr": "État américain", "en": "US government", "value": 1855 },
+      { "fr": "Entreprises américaines", "en": "US commercial", "value": 1465 },
+      { "fr": "Entreprises, international", "en": "International commercial", "value": 608 },
+      { "fr": "États, international", "en": "International government", "value": 547 }
+    ]
+  },
+  "GOOG": {
+    "fr": { "title": "Alphabet : plus de la moitié vient de la recherche", "text": "Google Search pèse 56 % des revenus 2025. Le cloud en représente déjà 15 %." },
+    "en": { "title": "Alphabet: more than half comes from search", "text": "Google Search makes up 56% of 2025 revenue. Cloud already accounts for 15%." },
+    "source": { "fr": "Alphabet, rapport annuel 2025 (10-K)", "en": "Alphabet, 2025 annual report (10-K)", "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm" },
+    "unit": "M$", "total": 402836,
+    "segments": [
+      { "fr": "Recherche Google", "en": "Google Search", "value": 224532 },
+      { "fr": "Google Cloud", "en": "Google Cloud", "value": 58705 },
+      { "fr": "Abonnements et appareils", "en": "Subscriptions and devices", "value": 48030 },
+      { "fr": "Publicités YouTube", "en": "YouTube ads", "value": 40367 },
+      { "fr": "Réseau Google et autres", "en": "Google Network and other", "value": 31202 }
+    ]
+  },
+  "ASML": {
+    "fr": { "title": "ASML : un quart des ventes vient des machines déjà installées", "text": "Services et options sur le parc installé font 25 % des ventes 2025. Les machines EUV en font 36 %." },
+    "en": { "title": "ASML: a quarter of sales comes from machines already installed", "text": "Services and options on the installed base make up 25% of 2025 sales. EUV machines account for 36%." },
+    "source": { "fr": "ASML, résultats annuels 2025", "en": "ASML, full-year 2025 results", "url": "https://investor.asml.com/news-releases/news-release-details/q4-2025-financial-results" },
+    "unit": "M€", "total": 32667,
+    "segments": [
+      { "fr": "Machines DUV", "en": "DUV systems", "value": 12000 },
+      { "fr": "Machines EUV", "en": "EUV systems", "value": 11600 },
+      { "fr": "Parc installé", "en": "Installed base", "value": 8193 },
+      { "fr": "Métrologie et inspection", "en": "Metrology and inspection", "value": 874 }
+    ]
+  }
+}

@@ -72,8 +72,11 @@ function initArticleScene() {
     const el = blocks[source.findIndex(s => s.includes(start))];
     if (el) mark(el, la, lo, placeName(name), o);
   });
+  /* Arrivée depuis l'accueil : la caméra part du sol et prend du recul */
+  let arrive = false;
+  try { arrive = sessionStorage.getItem('xenon-dive') === '1'; sessionStorage.removeItem('xenon-dive'); } catch (_) {}
   const api = window.XenonHero?.(document.getElementById('docScene'), {
-    root: doc, doc: true, close: beats.some(b => b[4]?.close), label: document.getElementById('docPin'), manual: !!window.__still,
+    root: doc, doc: true, close: beats.some(b => b[4]?.close), label: document.getElementById('docPin'), manual: !!window.__still, arrive,
   });
   if (api) { doc.classList.add('is-3d'); window.xenonHero = api; }
 }

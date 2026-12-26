@@ -78,12 +78,13 @@ function renderStory(articles) {
 }
 
 /* ─── Portefeuille en relief ───────────────────────────────────── */
-function renderTowers(holdings) {
+function renderTowers(holdings, breakdown = {}) {
   const num = s => { const v = parseFloat(String(s ?? '').replace('−', '-').replace(',', '.').replace(/[^0-9.\-]/g, '')); return Number.isFinite(v) ? v : null; };
   const lines = holdings.map(h => {
     const geo = COUNTRY_GEO[h.country];
     return { name: h.name, ticker: h.ticker, sector: word(h.sector || 'Autre'), country: h.country || 'Autre', countryName: EN ? h.country : geo?.[2] || h.country,
       geo: geo && [geo[0], geo[1]], weight: num(h.weight) || 0, pnl: num(h.pnlPct),
+      parts: breakdown[h.ticker]?.segments.map(s => ({ name: tr(s.fr, s.en), value: s.value })),
       pnlText: num(h.pnlPct) === null ? '' : `${num(h.pnlPct) < 0 ? '−' : '+'}${Math.abs(num(h.pnlPct)).toLocaleString(LOCALE, { maximumFractionDigits: 0 })}${pc}` };
   });
   const held = lines.filter(l => l.weight > 0).sort((a, b) => b.weight - a.weight);
@@ -94,12 +95,13 @@ function renderTowers(holdings) {
   const sectors = group('sector'), countries = group('countryName');
   const top3 = held.slice(0, 3).reduce((s, l) => s + l.weight, 0) / total * 100;
   const missing = lines.filter(l => !l.weight).map(l => l.name);
-  const fill = (id, title, text, cta) => {
+  const fill = (id, title, text, cta, source) => {
     const sec = document.getElementById(id);
     if (!sec) return;
     const el = (tag, cls, txt) => { const e = document.createElement(tag); e.className = cls; e.textContent = txt; return e; };
     const kids = [el('h2', 'story-title', title), el('p', 'story-text', text)];
     if (cta) { const w = el('div', 'hero-cta', ''), a = el('a', 'btn-primary', cta); a.href = '#portefeuille'; w.append(a); kids.push(w); }
+    if (source) { const p = el('p', 'story-source', 'Source : '.replace(' :', tr('\u00a0:', ':'))), a = el('a', '', source.text); a.href = source.url; a.target = '_blank'; a.rel = 'noopener'; p.append(a); kids.push(p); }
     sec.firstElementChild.replaceChildren(...kids);
     sec.hidden = false;
   };
@@ -113,8 +115,32 @@ function renderTowers(holdings) {
   fill('towerCountries', tr(`${countries[0][0]}\u00a0: ${fmt(countries[0][1] / total * 100)} du portefeuille`, `${countries[0][0]}: ${fmt(countries[0][1] / total * 100)} of the portfolio`),
     tr(`Chaque tour réunit les lignes d'un même pays.${held.some(l => /etf/i.test(l.sector + l.name)) ? ' Les ETF sont comptés dans leur pays de cotation.' : ''}`,
       `Each tower groups the positions held in one country.${held.some(l => /etf/i.test(l.sector + l.name)) ? ' ETFs are counted in their country of listing.' : ''}`), tr('Voir le détail', 'See the details'));
+  held.filter(l => l.parts).slice(0, 3).forEach((l, i) => {
+    const b = breakdown[l.ticker], t = EN ? b.en : b.fr;
+    fill(`open${i + 1}`, t.title, t.text, null, { text: EN ? b.source.en : b.source.fr, url: b.source.url });
+  });
   window._towers = lines;
   if (window.xenonHero) { window.xenonHero.setPortfolio(lines); window.xenonHero.refresh(); }
+}
+
+/* ─── Duel avec le S&P 500 (courbe 1 an) ───────────────────────── */
+function renderDuel(perf) {
+  const d = perf?.['1y'], sec = document.getElementById('duel');
+  if (!sec || !d?.portfolio?.length || d.portfolio.length !== d.benchmark?.length) return;
+  const gain = s => s.map(v => (v / s[0] - 1) * 100);
+  const a = gain(d.portfolio), b = gain(d.benchmark), last = s => s[s.length - 1];
+  const fmt = v => `${v < 0 ? '−' : '+'}${Math.abs(v).toLocaleString(LOCALE, { maximumFractionDigits: 1 })}${pc}`;
+  const months = { Jan: ['janvier', 'January'], Fév: ['février', 'February'], Mar: ['mars', 'March'], Avr: ['avril', 'April'], Mai: ['mai', 'May'], Jui: ['juin', 'June'], Juil: ['juillet', 'July'], 'Aoû': ['août', 'August'], Sep: ['septembre', 'September'], Oct: ['octobre', 'October'], Nov: ['novembre', 'November'], 'Déc': ['décembre', 'December'] };
+  const month = m => months[m]?.[EN ? 1 : 0] || dateText(m), from = month(d.labels[0]), to = month(last(d.labels));
+  const de = /^[aeiouyàâéèêîôû]/i.test(from) ? `D'${from}` : `De ${from}`;
+  const h = document.createElement('h2'), p = document.createElement('p');
+  h.className = 'story-title'; p.className = 'story-text';
+  h.textContent = tr(`En un an, ${fmt(last(a))} contre ${fmt(last(b))} pour le S&P\u00a0500`, `Over one year, ${fmt(last(a))} against ${fmt(last(b))} for the S&P\u00a0500`);
+  p.textContent = tr(`${de} à ${to}, performance cumulée depuis le départ.`, `From ${from} to ${to}, cumulative return since the start.`);
+  sec.firstElementChild.replaceChildren(h, p);
+  sec.hidden = false;
+  window._duel = { a, b, nameA: tr('Portefeuille', 'Portfolio'), nameB: 'S&P 500' };
+  window.xenonHero?.setDuel(window._duel);
 }
 
 /* ─── Render articles ──────────────────────────────────────────── */
@@ -484,11 +510,12 @@ function renderAbout(about) {
 /* ─── Bootstrap ────────────────────────────────────────────────── */
 async function init() {
   try {
-    const [rawArticles, portfolio, rawAbout, t] = await Promise.all([
+    const [rawArticles, portfolio, rawAbout, t, breakdown] = await Promise.all([
       fetch('data/articles.json').then(r => r.json()),
       fetch('data/portfolio.json').then(r => r.json()),
       fetch('data/about.json').then(r => r.json()).catch(() => ({})),
       loadTranslations(),
+      fetch('data/breakdown.json').then(r => r.json()).catch(() => ({})),
     ]);
     const articles = rawArticles.map(a => localizeArticle(a, t));
     const about = { ...rawAbout, ...(t?.about || {}) };
@@ -500,7 +527,8 @@ async function init() {
     }
     renderKPIs(portfolio.kpis);
     renderHoldings(portfolio.holdings);
-    renderTowers(portfolio.holdings);
+    renderDuel(portfolio.performance);
+    renderTowers(portfolio.holdings, breakdown);
     initPerformanceCharts(portfolio);
     renderReporting(portfolio.reports || []);
     renderAbout(about);
