@@ -66,9 +66,9 @@ function renderStory(articles) {
     step.dataset.place = name;
     const inner = el('div', 'story-inner');
     const cta = el('div', 'hero-cta');
-    const link = el('a', 'btn-primary', "Lire l'article");
-    link.href = `article.html?id=${encodeURIComponent(a.id)}`;
-    link.setAttribute('aria-label', `Lire l'article : ${a.title}`);
+    const link = el('a', 'btn-primary', tr("Lire l'article", 'Read the article'));
+    link.href = `${ARTICLE_PAGE}?id=${encodeURIComponent(a.id)}`;
+    link.setAttribute('aria-label', `${tr("Lire l'article :", 'Read the article:')} ${a.title}`);
     cta.append(link);
     inner.append(el('p', 'story-kind', `${a.sector}, ${a.date}`), el('h2', 'story-title', a.title), el('p', 'story-text', a.excerpt), cta);
     step.append(inner);
@@ -82,13 +82,13 @@ function renderTowers(holdings) {
   const num = s => { const v = parseFloat(String(s ?? '').replace('−', '-').replace(',', '.').replace(/[^0-9.\-]/g, '')); return Number.isFinite(v) ? v : null; };
   const lines = holdings.map(h => {
     const geo = COUNTRY_GEO[h.country];
-    return { name: h.name, ticker: h.ticker, sector: h.sector || 'Autre', country: h.country || 'Autre', countryName: geo?.[2] || h.country,
+    return { name: h.name, ticker: h.ticker, sector: word(h.sector || 'Autre'), country: h.country || 'Autre', countryName: EN ? h.country : geo?.[2] || h.country,
       geo: geo && [geo[0], geo[1]], weight: num(h.weight) || 0, pnl: num(h.pnlPct),
-      pnlText: num(h.pnlPct) === null ? '' : `${num(h.pnlPct) < 0 ? '−' : '+'}${Math.abs(num(h.pnlPct)).toLocaleString('fr-FR', { maximumFractionDigits: 0 })}\u00a0%` };
+      pnlText: num(h.pnlPct) === null ? '' : `${num(h.pnlPct) < 0 ? '−' : '+'}${Math.abs(num(h.pnlPct)).toLocaleString(LOCALE, { maximumFractionDigits: 0 })}${pc}` };
   });
   const held = lines.filter(l => l.weight > 0).sort((a, b) => b.weight - a.weight);
   if (held.length < 2) return;
-  const fmt = (v, d = 0) => `${v.toLocaleString('fr-FR', { maximumFractionDigits: d })}\u00a0%`;
+  const fmt = (v, d = 0) => `${v.toLocaleString(LOCALE, { maximumFractionDigits: d })}${pc}`;
   const total = held.reduce((s, l) => s + l.weight, 0);
   const group = key => { const g = {}; held.forEach(l => { g[l[key]] = (g[l[key]] || 0) + l.weight; }); return Object.entries(g).sort((a, b) => b[1] - a[1]); };
   const sectors = group('sector'), countries = group('countryName');
@@ -103,12 +103,16 @@ function renderTowers(holdings) {
     sec.firstElementChild.replaceChildren(...kids);
     sec.hidden = false;
   };
-  fill('towerPositions', `${held[0].name} pèse ${fmt(held[0].weight, 1)} du portefeuille`,
-    `La hauteur donne le poids, le vert la plus-value depuis l'achat. Les trois premières lignes font ${fmt(top3)} du total.${missing.length ? ` Sans cours enregistré : ${missing.join(', ')}.` : ''}`);
-  fill('towerSectors', sectors.length > 1 ? `${sectors[0][0]} et ${sectors[1][0]}\u00a0: ${fmt((sectors[0][1] + sectors[1][1]) / total * 100)} du total` : `Tout en ${sectors[0][0]}`,
-    'Les mêmes lignes, empilées par secteur.');
-  fill('towerCountries', `${countries[0][0]}\u00a0: ${fmt(countries[0][1] / total * 100)} du portefeuille`,
-    `Chaque tour réunit les lignes d'un même pays.${held.some(l => /etf/i.test(l.sector + l.name)) ? ' Les ETF sont comptés dans leur pays de cotation.' : ''}`, 'Voir le détail');
+  fill('towerPositions', tr(`${held[0].name} pèse ${fmt(held[0].weight, 1)} du portefeuille`, `${held[0].name} makes up ${fmt(held[0].weight, 1)} of the portfolio`),
+    tr(`La hauteur donne le poids, le vert la plus-value depuis l'achat. Les trois premières lignes font ${fmt(top3)} du total.${missing.length ? ` Sans cours enregistré : ${missing.join(', ')}.` : ''}`,
+      `Height shows weight, green shows the gain since purchase. The top three positions make up ${fmt(top3)} of the total.${missing.length ? ` No recorded price: ${missing.join(', ')}.` : ''}`));
+  fill('towerSectors', sectors.length > 1
+    ? tr(`${sectors[0][0]} et ${sectors[1][0]}\u00a0: ${fmt((sectors[0][1] + sectors[1][1]) / total * 100)} du total`, `${sectors[0][0]} and ${sectors[1][0]}: ${fmt((sectors[0][1] + sectors[1][1]) / total * 100)} of the total`)
+    : tr(`Tout en ${sectors[0][0]}`, `All in ${sectors[0][0]}`),
+    tr('Les mêmes lignes, empilées par secteur.', 'The same positions, stacked by sector.'));
+  fill('towerCountries', tr(`${countries[0][0]}\u00a0: ${fmt(countries[0][1] / total * 100)} du portefeuille`, `${countries[0][0]}: ${fmt(countries[0][1] / total * 100)} of the portfolio`),
+    tr(`Chaque tour réunit les lignes d'un même pays.${held.some(l => /etf/i.test(l.sector + l.name)) ? ' Les ETF sont comptés dans leur pays de cotation.' : ''}`,
+      `Each tower groups the positions held in one country.${held.some(l => /etf/i.test(l.sector + l.name)) ? ' ETFs are counted in their country of listing.' : ''}`), tr('Voir le détail', 'See the details'));
   window._towers = lines;
   if (window.xenonHero) { window.xenonHero.setPortfolio(lines); window.xenonHero.refresh(); }
 }
@@ -127,7 +131,7 @@ function renderArticles(articles) {
       <div class="article-image${a.image ? '' : ' no-img'}${a.imageMode === 'portrait' ? ' img-portrait' : ''}">
         ${a.image ? `<img src="${a.image}" alt="${a.title}" style="object-position:${posX}% ${posY}%" />` : ''}
         <div class="article-image-overlay"></div>
-        ${a.featured ? '<span class="article-featured-badge mono">À la une</span>' : ''}
+        ${a.featured ? `<span class="article-featured-badge mono">${tr('À la une', 'Featured')}</span>` : ''}
       </div>
       <div class="article-content">
         <div class="article-meta">
@@ -136,7 +140,7 @@ function renderArticles(articles) {
         </div>
         <h3 class="article-title">${a.title}</h3>
         <p class="article-excerpt">${a.excerpt}</p>
-        <a href="article.html?id=${a.id}" class="article-read mono">Lire →</a>
+        <a href="${ARTICLE_PAGE}?id=${a.id}" class="article-read mono">${tr('Lire', 'Read')} →</a>
       </div>`;
     grid.appendChild(card);
     observe(card);
@@ -148,12 +152,12 @@ function renderKPIs(kpis) {
   const grid = document.getElementById('kpisGrid');
   if (!grid) return;
   const items = [
-    { label: 'Rendement YTD', value: kpis.ytd, positive: kpis.ytdPositive },
-    { label: 'Rendement 1 an', value: kpis.oneYear, positive: kpis.oneYearPositive },
-    { label: 'Drawdown max', value: kpis.maxDrawdown, positive: kpis.maxDrawdownPositive },
+    { label: tr('Rendement YTD', 'YTD return'), value: kpis.ytd, positive: kpis.ytdPositive },
+    { label: tr('Rendement 1 an', '1-year return'), value: kpis.oneYear, positive: kpis.oneYearPositive },
+    { label: tr('Drawdown max', 'Max drawdown'), value: kpis.maxDrawdown, positive: kpis.maxDrawdownPositive },
     { label: 'Sharpe ratio', value: kpis.sharpe, positive: kpis.sharpePositive },
-    { label: 'Volatilité ann.', value: kpis.volatility, positive: kpis.volatilityPositive },
-    { label: 'Alpha vs S&P500', value: kpis.alpha, positive: kpis.alphaPositive },
+    { label: tr('Volatilité ann.', 'Ann. volatility'), value: kpis.volatility, positive: kpis.volatilityPositive },
+    { label: tr('Alpha vs S&P500', 'Alpha vs S&P 500'), value: kpis.alpha, positive: kpis.alphaPositive },
   ];
   grid.innerHTML = items.map(k => `
     <div class="kpi">
@@ -163,7 +167,7 @@ function renderKPIs(kpis) {
 }
 
 /* ─── Render Holdings ──────────────────────────────────────────── */
-function fmtNum(n) { return n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fmtNum(n) { return n.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 
 function renderHoldings(holdings) {
   const tbody = document.getElementById('holdingsBody');
@@ -171,10 +175,10 @@ function renderHoldings(holdings) {
   tbody.innerHTML = holdings.map((h, i) => `
     <tr>
       <td><span class="asset-name">${h.name}</span><span class="asset-ticker mono">${h.ticker}</span></td>
-      <td><span class="sector-badge">${h.sector}</span></td>
+      <td><span class="sector-badge">${word(h.sector)}</span></td>
       <td class="mono" id="live-weight-${i}">${h.weight || '—'}</td>
-      <td class="mono">${h.entryPrice}</td>
-      <td class="mono" id="live-price-${i}">${h.currentPrice || '—'}</td>
+      <td class="mono">${priceText(h.entryPrice)}</td>
+      <td class="mono" id="live-price-${i}">${priceText(h.currentPrice) || '—'}</td>
       <td class="mono ${h.positive ? 'positive' : 'negative'}" id="live-pnlpct-${i}">${h.pnlPct || '—'}</td>
     </tr>`).join('');
 
@@ -236,7 +240,7 @@ function renderTopPerformers(holdings) {
           </div>`).join('')}
       </div>
       <div class="performers-col">
-        <div class="performers-col-title mono negative">▼ Moins performants</div>
+        <div class="performers-col-title mono negative">▼ ${tr('Moins performants', 'Weakest performers')}</div>
         ${bot.map(h => `
           <div class="performer-row">
             <span class="performer-name">${h.name}</span>
@@ -258,9 +262,9 @@ function initPerformanceCharts(p) {
     perfChart = new Chart(ctxPerf, {
       type: 'line',
       data: {
-        labels: perfData.labels,
+        labels: perfData.labels.map(dateText),
         datasets: [
-          { label: 'Portefeuille', data: perfData.portfolio, borderColor: '#c8ff40', backgroundColor: 'rgba(200,255,64,0.05)', borderWidth: 1.5, fill: true, tension: 0.3, pointRadius: 0, pointHoverRadius: 4 },
+          { label: tr('Portefeuille', 'Portfolio'), data: perfData.portfolio, borderColor: '#c8ff40', backgroundColor: 'rgba(200,255,64,0.05)', borderWidth: 1.5, fill: true, tension: 0.3, pointRadius: 0, pointHoverRadius: 4 },
           { label: 'S&P 500', data: perfData.benchmark, borderColor: 'rgba(240,240,240,0.2)', backgroundColor: 'transparent', borderWidth: 1, fill: false, tension: 0.3, pointRadius: 0, borderDash: [4, 4] },
         ],
       },
@@ -279,7 +283,7 @@ function initPerformanceCharts(p) {
         const period = btn.dataset.period;
         const data = window._portfolio?.performance?.[period];
         if (data && perfChart) {
-          perfChart.data.labels = data.labels;
+          perfChart.data.labels = data.labels.map(dateText);
           perfChart.data.datasets[0].data = data.portfolio;
           perfChart.data.datasets[1].data = data.benchmark;
           perfChart.update('active');
@@ -294,9 +298,9 @@ function initPerformanceCharts(p) {
     new Chart(ctxM, {
       type: 'line',
       data: {
-        labels: p.monthlyReturns.labels,
+        labels: p.monthlyReturns.labels.map(dateText),
         datasets: [{
-          label: 'Rendement %',
+          label: tr('Rendement %', 'Return %'),
           data: vals,
           borderColor: '#c8ff40',
           backgroundColor: 'rgba(200,255,64,0.06)',
@@ -379,9 +383,9 @@ function initAllocationCharts(p) {
     });
   };
 
-  makeDoughnut('chartAllocation', byAsset.map(a => a.label), byAsset.map(a => a.value));
-  makeDoughnut('chartGeo', byGeo.map(a => a.label), byGeo.map(a => a.value));
-  makeDoughnut('chartMarketCap', byMarketCap.map(a => a.label), byMarketCap.map(a => a.value));
+  makeDoughnut('chartAllocation', byAsset.map(a => word(a.label)), byAsset.map(a => a.value));
+  makeDoughnut('chartGeo', byGeo.map(a => word(a.label)), byGeo.map(a => a.value));
+  makeDoughnut('chartMarketCap', byMarketCap.map(a => word(a.label)), byMarketCap.map(a => a.value));
 
   /* key ratios */
   renderKeyRatios(p.holdings || []);
@@ -407,15 +411,15 @@ function renderKeyRatios(holdings) {
 
   el.innerHTML = `
     <div class="key-ratio-row">
-      <span class="kr-label mono">P/E pondéré</span>
+      <span class="kr-label mono">${tr('P/E pondéré', 'Weighted P/E')}</span>
       <span class="kr-value">${avgPE}</span>
     </div>
     <div class="key-ratio-row">
-      <span class="kr-label mono">Div. yield moy.</span>
+      <span class="kr-label mono">${tr('Div. yield moy.', 'Avg. div. yield')}</span>
       <span class="kr-value">${avgDY}</span>
     </div>
     <div class="key-ratio-row">
-      <span class="kr-label mono">Nb positions</span>
+      <span class="kr-label mono">${tr('Nb positions', 'Positions')}</span>
       <span class="kr-value">${holdings.filter(h => parseFloat(h.quantity) > 0).length}</span>
     </div>`;
 }
@@ -425,7 +429,7 @@ function renderReporting(reports) {
   const grid = document.getElementById('reportsGrid');
   if (!grid) return;
   if (!reports || !reports.length) {
-    grid.innerHTML = '<p class="mono" style="color:var(--muted);padding:20px 0">Aucun rapport disponible.</p>';
+    grid.innerHTML = `<p class="mono" style="color:var(--muted);padding:20px 0">${tr('Aucun rapport disponible.', 'No reports available yet.')}</p>`;
     return;
   }
   const sorted = [...reports].sort((a, b) => (b.id || 0) - (a.id || 0));
@@ -439,7 +443,7 @@ function renderReporting(reports) {
       ${r.summary ? `<p class="report-summary mono">${r.summary}</p>` : ''}
       ${r.commentary ? `<p class="report-commentary">${r.commentary}</p>` : ''}
       ${r.highlights?.length ? `<ul class="report-highlights">${r.highlights.map(h => `<li>${h}</li>`).join('')}</ul>` : ''}
-      ${r.fileUrl ? `<a href="${r.fileUrl}" download="${r.fileName || 'rapport'}" class="report-download mono">↓ Télécharger le rapport</a>` : ''}
+      ${r.fileUrl ? `<a href="${r.fileUrl}" download="${r.fileName || 'rapport'}" class="report-download mono">↓ ${tr('Télécharger le rapport', 'Download the report')}</a>` : ''}
     </div>`).join('');
 }
 
@@ -456,7 +460,7 @@ function renderAbout(about) {
   if (about.photo) {
     wrap.innerHTML = `<img src="${about.photo}" alt="${about.name || ''}" style="object-position:${posX}% ${posY}%" />`;
   } else {
-    wrap.innerHTML = `<div class="about-photo-empty mono">Photo à venir</div>`;
+    wrap.innerHTML = `<div class="about-photo-empty mono">${tr('Photo à venir', 'Photo coming soon')}</div>`;
   }
 
   const nameEl = document.getElementById('aboutName');
@@ -480,11 +484,14 @@ function renderAbout(about) {
 /* ─── Bootstrap ────────────────────────────────────────────────── */
 async function init() {
   try {
-    const [articles, portfolio, about] = await Promise.all([
+    const [rawArticles, portfolio, rawAbout, t] = await Promise.all([
       fetch('data/articles.json').then(r => r.json()),
       fetch('data/portfolio.json').then(r => r.json()),
       fetch('data/about.json').then(r => r.json()).catch(() => ({})),
+      loadTranslations(),
     ]);
+    const articles = rawArticles.map(a => localizeArticle(a, t));
+    const about = { ...rawAbout, ...(t?.about || {}) };
     window._portfolio = portfolio;
     renderStory(articles.slice(0, STORY_MAX));
     if (articles.length > STORY_MAX) {
@@ -509,7 +516,7 @@ async function init() {
     console.error('Data load failed', e);
     const g = document.getElementById('articlesGrid');
     document.getElementById('moreArticles')?.removeAttribute('hidden');
-    if (g) g.innerHTML = '<p class="mono" style="color:var(--muted);padding:20px">Erreur de chargement.</p>';
+    if (g) g.innerHTML = `<p class="mono" style="color:var(--muted);padding:20px">${tr('Erreur de chargement.', 'Could not load the content.')}</p>`;
   }
 }
 

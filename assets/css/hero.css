@@ -89,3 +89,12 @@
   .story .btn-primary, .story .btn-ghost { padding: 0 20px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ─── Choix de la langue ───────────────────────────────────────── */
+.nav .nav-lang { color: var(--white); }
+.nav .nav-lang:hover { color: var(--accent); }
+@media (max-width: 680px) {
+  /* Pages article : pas de menu mobile, le lien de langue reste donc visible */
+  .nav-inner:not(:has(.nav-burger)) .nav-links { display: flex; }
+  .nav-inner:not(:has(.nav-burger)) .nav-link:not(.nav-lang) { display: none; }
+}

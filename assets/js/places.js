@@ -24,9 +24,21 @@ const PLACE_WORDS = [
   [/bce|europ[eé]/i, [50.85, 4.35, 'Bruxelles']],
   [/[eé]tats-unis|am[eé]ricain|\bfed\b|trump|wall street/i, [40.7, -74, 'New York']],
 ];
+const PLACES_EN = {
+  "Détroit d'Ormuz": 'Strait of Hormuz', 'Golfe Persique': 'Persian Gulf', 'Londres': 'London', 'Taïwan': 'Taiwan', 'Moscou': 'Moscow',
+  'Proche-Orient': 'Middle East', 'Dubaï': 'Dubai', 'Riyad': 'Riyadh', 'Pékin': 'Beijing', 'Bruxelles': 'Brussels',
+  'Kaboul': 'Kabul', 'Israël et Liban': 'Israel and Lebanon', 'Téhéran': 'Tehran', 'Union européenne': 'European Union',
+  "Europe centrale et de l'Est": 'Central and Eastern Europe', 'Belgique': 'Belgium', 'Vienne': 'Vienna', 'Koweït': 'Kuwait', 'Bagdad': 'Baghdad',
+  'Mossoul': 'Mosul', 'États-Unis': 'United States', 'Pennsylvanie': 'Pennsylvania', 'Facebook, Californie': 'Facebook, California',
+};
+const placeName = s => (EN && PLACES_EN[s]) || s;
 function placeOf(a) {
+  const [lat, lon, name] = findPlace(a);
+  return [lat, lon, placeName(name)];
+}
+function findPlace(a) {
   if (ARTICLE_PLACES[a.id]) return ARTICLE_PLACES[a.id];
-  for (const txt of [a.title, a.excerpt]) {
+  for (const txt of [a.sourceTitle || a.title, a.sourceExcerpt || a.excerpt]) {
     const hit = PLACE_WORDS.find(([re]) => re.test(txt || ''));
     if (hit) return hit[1];
   }

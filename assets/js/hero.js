@@ -98,7 +98,7 @@ refresh();
 
 /* Tours du portefeuille : 5 400 plaquettes, partagées selon le poids de chaque ligne */
 const NV=5400,FT=6,LH=.042,HC=.0042;let vox=null,tags=[];const tagBox=opt.tags||null;
-const pct=(x,d=1)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d})+'\u00a0%';
+const pct=(x,d=1)=>x.toLocaleString(document.documentElement.lang==='en'?'en-GB':'fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d})+(document.documentElement.lang==='en'?'%':'\u00a0%');
 function setPortfolio(items){if(vox){scene.remove(vox);vox.geometry.dispose();vox.material.dispose();vox=null}tags.forEach(x=>x.el.remove());tags=[];
  const L_=items.filter(x=>x.weight>0).sort((a,b)=>b.weight-a.weight);if(!L_.length)return;const tot=L_.reduce((a,x)=>a+x.weight,0);
  const grp=key=>{const m=new Map();L_.forEach(x=>{const k=x[key];if(!m.has(k))m.set(k,{k,w:0,ref:x});m.get(k).w+=x.weight});return[...m.values()].sort((a,b)=>b.w-a.w)};

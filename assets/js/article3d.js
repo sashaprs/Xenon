@@ -3,7 +3,7 @@
    Le globe change de lieu quand le passage arrive à l'écran.
    zoom : distance de la caméra (plus petit = plus près) ; close : vue rapprochée d'Ormuz ; flow : trafic de 0 (bloqué) à 1. */
 const EU = { zoom: 3.5 }, ME = { zoom: 3.7 };
-const HORMUZ = [26.4, 56.1, "Détroit d'Ormuz"], NOTE = 'Trafic schématique';
+const HORMUZ = [26.4, 56.1, "Détroit d'Ormuz"], NOTE = tr('Trafic schématique', 'Schematic traffic');
 const ARTICLE_BEATS = {
   10: [
     ['Never interrupt your enemy when he\'s', ...HORMUZ, { close: 1, flow: 1, note: NOTE }],
@@ -67,9 +67,10 @@ function initArticleScene() {
   mark(doc.querySelector('[data-doc-hero]'), ...placeOf(a));
   const blocks = [...doc.querySelectorAll('#docBody > p:not(.article-lead), #docBody > h2, #docBody > h3')];
   const beats = ARTICLE_BEATS[a.id] || [];
-  beats.forEach(([start, ...place]) => {
-    const el = blocks.find(b => b.textContent.includes(start));
-    if (el) mark(el, ...place);
+  const source = window._sourceBlocks?.length === blocks.length ? window._sourceBlocks : blocks.map(b => b.textContent);
+  beats.forEach(([start, la, lo, name, o]) => {
+    const el = blocks[source.findIndex(s => s.includes(start))];
+    if (el) mark(el, la, lo, placeName(name), o);
   });
   const api = window.XenonHero?.(document.getElementById('docScene'), {
     root: doc, doc: true, close: beats.some(b => b[4]?.close), label: document.getElementById('docPin'), manual: !!window.__still,
